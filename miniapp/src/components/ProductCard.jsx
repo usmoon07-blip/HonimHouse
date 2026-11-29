@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, Star } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import Img from './Img.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 
@@ -24,7 +24,7 @@ export default function ProductCard({ product, wide = false }) {
       </div>
       <div className="card-body">
         <h3>{loc(product, 'name')}</h3>
-        {product.rating ? <span className="card-rating"><Star size={12} fill="currentColor" /> {product.rating}</span> : null}
+        {product.rating ? <span className="card-rating">{product.rating.toFixed(1)} / 5</span> : null}
         <div className="card-bottom">
           <div className="prices">
             {discount > 0 && <span className="old-price">{money(product.oldPrice)}</span>}

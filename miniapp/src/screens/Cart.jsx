@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Banknote, CircleCheck, CreditCard, MapPin, Minus, Phone, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import Img from '../components/Img.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
 import { PageTitle } from '../components/Header.jsx';
@@ -9,11 +9,11 @@ import { closeApp, getLocation, haptic, isTelegram, requestContact, tgUser } fro
 
 export default function Cart() {
   const { cartItems, cartTotal, setQty, clearCart, config, me, refreshMe, setTab, toast, t, loc, money } = useStore();
-  const colaPrice = config?.colaPrice || 5000;
+  const extraPrice = config?.extra?.price || 5000;
   const cardEnabled = Boolean(config?.payment?.cardEnabled);
   const tu = tgUser();
 
-  const [addCola, setAddCola] = useState(false);
+  const [addExtra, setAddExtra] = useState(false);
   const [name, setName] = useState(me.user?.name || [tu?.first_name, tu?.last_name].filter(Boolean).join(' '));
   const [phone, setPhone] = useState(me.user?.phone || '');
   const [address, setAddress] = useState('');
@@ -30,7 +30,7 @@ export default function Cart() {
     if (me.user?.phone) setPhone((p) => p || me.user.phone);
   }, [me.user]);
 
-  const grandTotal = cartTotal + (addCola ? colaPrice : 0);
+  const grandTotal = cartTotal + (addExtra ? extraPrice : 0);
 
   const sharePhone = async () => {
     const p = await requestContact();
@@ -65,7 +65,7 @@ export default function Cart() {
     try {
       const order = await api.createOrder({
         items: cartItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        addCola,
+        addExtra,
         customerName: name.trim(),
         phone: phone.trim(),
         location,
@@ -90,7 +90,7 @@ export default function Cart() {
     return (
       <div className="page">
         <div className="success">
-          <span className="success-icon"><CircleCheck size={56} strokeWidth={1.6} /></span>
+          <img src="/medallion.png" alt="" className="success-medallion" />
           <h2>{t('successTitle')}</h2>
           <p className="muted">{done.paymentMethod === 'card' ? t('payNow', { id: done.id }) : t('successText', { id: done.id })}</p>
         </div>
@@ -109,7 +109,7 @@ export default function Cart() {
       <div className="page">
         <PageTitle title={t('cartTitle')} />
         <div className="empty">
-          <span className="empty-icon"><ShoppingBag size={40} /></span>
+          <img src="/medallion.png" alt="" className="empty-medallion" />
           <b>{t('cartEmpty')}</b>
           <p>{t('cartEmptySub')}</p>
           <button type="button" className="btn btn-primary" onClick={() => setTab('catalog')}>{t('toCatalog')}</button>
@@ -140,11 +140,11 @@ export default function Cart() {
       </div>
 
       <label className="upsell">
-        <span className="upsell-emoji">🥤</span>
+        <img src="/rosette-sun.png" alt="" className="upsell-img" />
         {/* eslint-disable-next-line react/no-danger */}
-        <span className="upsell-text" dangerouslySetInnerHTML={{ __html: t('colaUpsell', { price: money(colaPrice) }) }} />
+        <span className="upsell-text" dangerouslySetInnerHTML={{ __html: t('extraUpsell', { price: money(extraPrice) }) }} />
         <span className="switch">
-          <input type="checkbox" checked={addCola} onChange={(e) => { haptic.select(); setAddCola(e.target.checked); }} />
+          <input type="checkbox" checked={addExtra} onChange={(e) => { haptic.select(); setAddExtra(e.target.checked); }} />
           <span className="slider" />
         </span>
       </label>
@@ -154,11 +154,11 @@ export default function Cart() {
         <input className="input" placeholder={t('name')} value={name} onChange={(e) => setName(e.target.value)} />
         <div className="input-row">
           <input className="input" type="tel" placeholder={t('phone')} value={phone} onChange={(e) => setPhone(e.target.value)} />
-          {isTelegram && <button type="button" className="btn btn-soft" onClick={sharePhone}><Phone size={16} /> {t('sharePhone')}</button>}
+          {isTelegram && <button type="button" className="btn btn-soft" onClick={sharePhone}>{t('sharePhone')}</button>}
         </div>
         <textarea className="input" rows={2} placeholder={t('address')} value={address} onChange={(e) => setAddress(e.target.value)} />
         <button type="button" className={`btn btn-outline btn-block ${coords ? 'ok' : ''}`} onClick={detectLocation} disabled={locating}>
-          <MapPin size={16} /> {locating ? t('locating') : coords ? t('locationOk') : t('myLocation')}
+          {locating ? t('locating') : coords ? t('locationOk') : t('myLocation')}
         </button>
         <input className="input" placeholder={t('comment')} value={comment} onChange={(e) => setComment(e.target.value)} />
       </section>
@@ -168,10 +168,10 @@ export default function Cart() {
           <h3>{t('payMethod')}</h3>
           <div className="pay-methods">
             <button type="button" className={method === 'cash' ? 'on' : ''} onClick={() => setMethod('cash')}>
-              <Banknote size={22} /><b>{t('cash')}</b><small>{t('cashSub')}</small>
+              <b>{t('cash')}</b><small>{t('cashSub')}</small>
             </button>
             <button type="button" className={method === 'card' ? 'on' : ''} onClick={() => setMethod('card')}>
-              <CreditCard size={22} /><b>{t('card')}</b><small>{t('cardSub')}</small>
+              <b>{t('card')}</b><small>{t('cardSub')}</small>
             </button>
           </div>
         </section>
@@ -179,7 +179,7 @@ export default function Cart() {
 
       <section className="summary">
         <div className="row"><span>{t('items')}</span><b>{money(cartTotal)}</b></div>
-        {addCola && <div className="row"><span>{t('cola')}</span><b>{money(colaPrice)}</b></div>}
+        {addExtra && <div className="row"><span>{t('extra')}</span><b>{money(extraPrice)}</b></div>}
         <div className="row"><span>{t('deliveryFee')}</span><b className="green">{t('free')}</b></div>
         <div className="row total"><span>{t('total')}</span><b>{money(grandTotal)}</b></div>
       </section>

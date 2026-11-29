@@ -10,7 +10,7 @@ function Location({ value }) {
   return (
     <div className="location-cell">
       {String(value || '').split(' | ').map((p) => (p.startsWith('http')
-        ? <a key={p} href={p} target="_blank" rel="noreferrer">📍 Xaritada ochish</a>
+        ? <a key={p} href={p} target="_blank" rel="noreferrer">Xaritada ochish</a>
         : <span key={p}>{p}</span>))}
     </div>
   );
@@ -148,14 +148,14 @@ export default function Orders() {
                 <td>
                   <b>{o.customerName}</b>
                   <small>{o.user?.username ? `@${o.user.username}` : ''}</small>
-                  {o.comment && <small className="comment">💬 {o.comment}</small>}
+                  {o.comment && <small className="comment">Izoh: {o.comment}</small>}
                 </td>
                 <td className="nowrap"><a href={`tel:${o.phone.replace(/\s/g, '')}`}>{o.phone}</a></td>
                 <td>
                   <ul className="items">
                     {(Array.isArray(o.items) ? o.items : []).map((i, idx) => (
                       // eslint-disable-next-line react/no-array-index-key
-                      <li key={idx}>{i.productId ? '🍕' : '🥤'} {i.name} <b style={{ display: 'inline' }}>× {i.quantity}</b> <span className="muted">— {money(i.price * i.quantity)}</span></li>
+                      <li key={idx}>{i.name} <b style={{ display: 'inline' }}>× {i.quantity}</b> <span className="muted">— {money(i.price * i.quantity)}</span></li>
                     ))}
                   </ul>
                 </td>
@@ -164,14 +164,14 @@ export default function Orders() {
                 <td>
                   {o.paymentMethod === 'card' ? (
                     <>
-                      <span className="tag card">💳 Karta</span>
+                      <span className="tag card">Karta</span>
                       {o.receiptUrl ? (
                         <button type="button" className="receipt-thumb" onClick={() => setReceipt(o)} title="Chekni ko'rish">
                           <img src={o.receiptUrl} alt="Chek" />
                         </button>
                       ) : <small className="muted">chek kutilmoqda</small>}
                     </>
-                  ) : <span className="tag cash">💵 Naqd</span>}
+                  ) : <span className="tag cash">Naqd</span>}
                 </td>
                 <td>
                   <select className={`status-select ${STATUS_MAP[o.status]?.tone}`} value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
@@ -203,7 +203,7 @@ export default function Orders() {
             {receipt.status === 'KUTILMOQDA' && (
               <div className="modal-foot">
                 <button type="button" className="btn btn-outline" onClick={() => { changeStatus(receipt, 'BEKOR_QILINDI'); setReceipt(null); }}>Bekor qilish</button>
-                <button type="button" className="btn btn-primary" onClick={() => { changeStatus(receipt, 'TAYYORLANMOQDA'); setReceipt(null); }}>✅ To'lov to'g'ri — tayyorlash</button>
+                <button type="button" className="btn btn-primary" onClick={() => { changeStatus(receipt, 'TAYYORLANMOQDA'); setReceipt(null); }}>To'lov to'g'ri — tayyorlash</button>
               </div>
             )}
           </div>

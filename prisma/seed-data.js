@@ -1,81 +1,108 @@
-const img = (id, w = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const fs = require('fs');
+const path = require('path');
 
 const products = [
   {
-    name: 'Margarita', nameRu: 'Маргарита', nameEn: 'Margherita',
-    description: 'Klassik italyan pizzasi: pomidor sousi, yangi motsarella va rayhon.',
-    descriptionRu: 'Классическая итальянская пицца: томатный соус, свежая моцарелла и базилик.',
-    descriptionEn: 'Classic Italian pizza: tomato sauce, fresh mozzarella and basil.',
-    ingredients: ['Pomidor sousi', "Motsarella pishlog'i", 'Yangi rayhon', 'Zaytun moyi'],
-    ingredientsRu: ['Томатный соус', 'Моцарелла', 'Свежий базилик', 'Оливковое масло'],
-    ingredientsEn: ['Tomato sauce', 'Mozzarella', 'Fresh basil', 'Olive oil'],
-    imageUrl: img('photo-1574071318508-1cdbab80d002'),
-    oldPrice: 75000, newPrice: 59000,
-    category: 'Klassik', categoryRu: 'Классика', categoryEn: 'Classic',
+    image: 'dish-1.jpg',
+    name: "Go'shtli honim", nameRu: 'Ханум с мясом', nameEn: 'Khanum with meat',
+    description: "Yupqa yoyilgan xamirga o'ralgan mol go'shti va piyoz — bug'da pishgan an'anaviy honim.",
+    descriptionRu: 'Тонкое тесто с говядиной и луком — традиционный ханум, приготовленный на пару.',
+    descriptionEn: 'Thin rolled dough filled with beef and onion — traditional steamed khanum.',
+    ingredients: ['Yupqa xamir', "Mol go'shti", 'Piyoz', "Dumba yog'i", 'Ziravorlar'],
+    ingredientsRu: ['Тонкое тесто', 'Говядина', 'Лук', 'Курдючный жир', 'Специи'],
+    ingredientsEn: ['Thin dough', 'Beef', 'Onion', 'Tail fat', 'Spices'],
+    oldPrice: 65000, newPrice: 55000,
+    category: "Go'shtli", categoryRu: 'Мясные', categoryEn: 'Meat',
     badge: 'Hit', sortOrder: 1,
   },
   {
-    name: 'Peperoni', nameRu: 'Пепперони', nameEn: 'Pepperoni',
-    description: "Achchiqroq peperoni kolbasasi va ko'p pishloq bilan sevimli pizza.",
-    descriptionRu: 'Любимая пицца с острой колбасой пепперони и большим количеством сыра.',
-    descriptionEn: 'A favourite pizza with spicy pepperoni and plenty of cheese.',
-    ingredients: ['Pomidor sousi', 'Peperoni', "Motsarella pishlog'i", 'Oregano'],
-    ingredientsRu: ['Томатный соус', 'Пепперони', 'Моцарелла', 'Орегано'],
-    ingredientsEn: ['Tomato sauce', 'Pepperoni', 'Mozzarella', 'Oregano'],
-    imageUrl: img('photo-1628840042765-356cda07504e'),
-    oldPrice: 89000, newPrice: 72000,
-    category: "Go'shtli", categoryRu: 'Мясные', categoryEn: 'Meat',
+    image: 'dish-2.jpg',
+    name: 'Kartoshkali honim', nameRu: 'Ханум с картофелем', nameEn: 'Potato khanum',
+    description: "Yumshoq kartoshka va qovurilgan piyoz bilan to'yimli honim.",
+    descriptionRu: 'Сытный ханум с нежным картофелем и жареным луком.',
+    descriptionEn: 'Hearty khanum with soft potato and fried onion.',
+    ingredients: ['Yupqa xamir', 'Kartoshka', 'Piyoz', "Sariyog'", 'Qora murch'],
+    ingredientsRu: ['Тонкое тесто', 'Картофель', 'Лук', 'Сливочное масло', 'Чёрный перец'],
+    ingredientsEn: ['Thin dough', 'Potato', 'Onion', 'Butter', 'Black pepper'],
+    oldPrice: 45000, newPrice: 38000,
+    category: 'Sabzavotli', categoryRu: 'Овощные', categoryEn: 'Vegetable',
     sortOrder: 2,
   },
   {
-    name: 'Qazi pizza', nameRu: 'Пицца с кази', nameEn: 'Qazi pizza',
-    description: "Milliy ta'm: qazi, bulg'or qalampiri va qizarib pishgan pishloq.",
-    descriptionRu: 'Национальный вкус: кази, болгарский перец и румяный сыр.',
-    descriptionEn: 'A national flavour: qazi sausage, bell pepper and golden cheese.',
-    ingredients: ['Maxsus sous', 'Qazi', "Bulg'or qalampiri", 'Piyoz', "Motsarella pishlog'i"],
-    ingredientsRu: ['Фирменный соус', 'Кази', 'Болгарский перец', 'Лук', 'Моцарелла'],
-    ingredientsEn: ['House sauce', 'Qazi', 'Bell pepper', 'Onion', 'Mozzarella'],
-    imageUrl: img('photo-1565299624946-b28f40a0ae38'),
-    oldPrice: 105000, newPrice: 89000,
-    category: "Go'shtli", categoryRu: 'Мясные', categoryEn: 'Meat',
+    image: 'dish-3.jpg',
+    name: 'Qovoqli honim', nameRu: 'Ханум с тыквой', nameEn: 'Pumpkin khanum',
+    description: "Shirinroq qovoq va piyozning uyg'unligi — kuz-qishning sevimli ta'mi.",
+    descriptionRu: 'Сочетание сладкой тыквы и лука — любимый вкус осени и зимы.',
+    descriptionEn: 'Sweet pumpkin and onion — a favourite taste of autumn and winter.',
+    ingredients: ['Yupqa xamir', 'Qovoq', 'Piyoz', "Dumba yog'i", 'Zira'],
+    ingredientsRu: ['Тонкое тесто', 'Тыква', 'Лук', 'Курдючный жир', 'Зира'],
+    ingredientsEn: ['Thin dough', 'Pumpkin', 'Onion', 'Tail fat', 'Cumin'],
+    oldPrice: 48000, newPrice: 42000,
+    category: 'Sabzavotli', categoryRu: 'Овощные', categoryEn: 'Vegetable',
     badge: 'Yangi', sortOrder: 3,
   },
   {
-    name: 'Pishloqli', nameRu: 'Сырная', nameEn: 'Four cheese',
-    description: "To'rt xil pishloqning mukammal uyg'unligi — pishloq sevuvchilar uchun.",
-    descriptionRu: 'Идеальное сочетание четырёх сыров — для любителей сыра.',
-    descriptionEn: 'A perfect blend of four cheeses — for true cheese lovers.',
-    ingredients: ['Qaymoqli sous', 'Motsarella', 'Chedder', 'Parmezan', 'Dor blyu'],
-    ingredientsRu: ['Сливочный соус', 'Моцарелла', 'Чеддер', 'Пармезан', 'Дор блю'],
-    ingredientsEn: ['Cream sauce', 'Mozzarella', 'Cheddar', 'Parmesan', 'Dor blue'],
-    imageUrl: img('photo-1513104890138-7c749659a591'),
-    oldPrice: 95000, newPrice: 79000,
-    category: 'Pishloqli', categoryRu: 'Сырные', categoryEn: 'Cheese',
+    image: 'dish-4.jpg',
+    name: "Ko'katli honim", nameRu: 'Ханум с зеленью', nameEn: 'Herb khanum',
+    description: "Ismaloq, shivit va kashnichdan tayyorlangan yengil va xushbo'y honim.",
+    descriptionRu: 'Лёгкий и ароматный ханум со шпинатом, укропом и кинзой.',
+    descriptionEn: 'Light and fragrant khanum with spinach, dill and coriander.',
+    ingredients: ['Yupqa xamir', 'Ismaloq', 'Shivit', 'Kashnich', 'Piyoz'],
+    ingredientsRu: ['Тонкое тесто', 'Шпинат', 'Укроп', 'Кинза', 'Лук'],
+    ingredientsEn: ['Thin dough', 'Spinach', 'Dill', 'Coriander', 'Onion'],
+    oldPrice: 42000, newPrice: 36000,
+    category: 'Sabzavotli', categoryRu: 'Овощные', categoryEn: 'Vegetable',
     sortOrder: 4,
   },
 ];
 
 const stories = [
   {
+    image: 'story-1.jpg', sortOrder: 1,
     title: 'Aksiya', titleRu: 'Акция', titleEn: 'Promo',
-    text: 'Har 2-pizzaga 20% chegirma! 🔥', textRu: 'Скидка 20% на каждую вторую пиццу! 🔥', textEn: '20% off every second pizza! 🔥',
-    imageUrl: img('photo-1513104890138-7c749659a591', 600), sortOrder: 1,
+    text: 'Har 2 porsiya honimga qatiq bepul!', textRu: 'К каждым 2 порциям ханума — катык бесплатно!', textEn: 'Free qatiq with every 2 portions of khanum!',
   },
   {
+    image: 'story-2.jpg', sortOrder: 2,
     title: 'Yangi', titleRu: 'Новинка', titleEn: 'New',
-    text: "Yangi ta'm: Qazi pizza 🇺🇿", textRu: 'Новый вкус: пицца с кази 🇺🇿', textEn: 'New taste: Qazi pizza 🇺🇿',
-    imageUrl: img('photo-1565299624946-b28f40a0ae38', 600), sortOrder: 2,
+    text: "Yangi ta'm: qovoqli honim", textRu: 'Новый вкус: ханум с тыквой', textEn: 'New taste: pumpkin khanum',
   },
   {
+    image: 'story-3.jpg', sortOrder: 3,
     title: 'Tezkor', titleRu: 'Быстро', titleEn: 'Fast',
-    text: '30 daqiqada yetkazamiz! ⏱', textRu: 'Доставим за 30 минут! ⏱', textEn: 'Delivered in 30 minutes! ⏱',
-    imageUrl: img('photo-1574071318508-1cdbab80d002', 600), sortOrder: 3,
+    text: 'Issiqqina holda 40 daqiqada yetkazamiz', textRu: 'Доставим горячим за 40 минут', textEn: 'Delivered hot in 40 minutes',
   },
   {
-    title: 'Pishloq', titleRu: 'Сыр', titleEn: 'Cheese',
-    text: "Ikki barobar pishloq — qo'shimcha to'lovsiz 🧀", textRu: 'Двойной сыр — без доплаты 🧀', textEn: 'Double cheese — at no extra cost 🧀',
-    imageUrl: img('photo-1628840042765-356cda07504e', 600), sortOrder: 4,
+    image: 'story-4.jpg', sortOrder: 4,
+    title: "Uy ta'mi", titleRu: 'Домашний вкус', titleEn: 'Home taste',
+    text: 'Xamir har kuni yangi yoyiladi', textRu: 'Тесто раскатываем свежим каждый день', textEn: 'Dough is rolled fresh every day',
   },
 ];
 
-module.exports = { products, stories };
+const IMG_DIR = path.join(__dirname, 'seed-images');
+
+/** Rasmni bazaga (Upload) yozib, /uploads/<id> manzilini qaytaradi */
+async function storeImage(prisma, file) {
+  const data = fs.readFileSync(path.join(IMG_DIR, file));
+  const row = await prisma.upload.create({ data: { mimeType: 'image/jpeg', data, size: data.length }, select: { id: true } });
+  return `/uploads/${row.id}`;
+}
+
+async function withImage(prisma, item) {
+  const { image, ...rest } = item;
+  return { ...rest, imageUrl: await storeImage(prisma, image) };
+}
+
+/** Baza bo'sh bo'lsa — 4 ta honim va 4 ta story yoziladi */
+async function seedIfEmpty(prisma, log = console.log) {
+  if ((await prisma.product.count()) === 0) {
+    for (const p of products) await prisma.product.create({ data: await withImage(prisma, p) });
+    log(`Baza bo'sh edi — ${products.length} ta taom qo'shildi`);
+  }
+  if ((await prisma.story.count()) === 0) {
+    for (const s of stories) await prisma.story.create({ data: await withImage(prisma, s) });
+    log(`${stories.length} ta story qo'shildi`);
+  }
+}
+
+module.exports = { products, stories, seedIfEmpty };

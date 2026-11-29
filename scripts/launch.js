@@ -13,19 +13,19 @@ const ENV_PATH = path.join(ROOT, '.env');
 const isWin = process.platform === 'win32';
 const npm = isWin ? 'npm.cmd' : 'npm';
 
-const log = (msg) => console.log(`\n🍕 ${msg}`);
+const log = (msg) => console.log(`\n» ${msg}`);
 
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', shell: isWin, ...opts });
   if (r.status !== 0) {
-    console.error(`\n❌ Xatolik: ${cmd} ${args.join(' ')}`);
+    console.error(`\nXatolik: ${cmd} ${args.join(' ')}`);
     process.exit(1);
   }
 }
 
 function ensureEnv() {
   if (!fs.existsSync(ENV_PATH)) {
-    console.error("❌ .env fayli topilmadi. Uni loyiha papkasiga qo'ying.");
+    console.error(".env fayli topilmadi. Uni loyiha papkasiga qo'ying.");
     process.exit(1);
   }
 }
@@ -77,7 +77,7 @@ function getNgrokUrl() {
 async function startNgrok() {
   const check = spawnSync(isWin ? 'where' : 'which', ['ngrok'], { shell: isWin });
   if (check.status !== 0) {
-    console.warn("\n⚠️  ngrok topilmadi. Mini App Telegram'da ochilmaydi, lekin Admin Panel va brauzer versiyasi ishlaydi.");
+    console.warn("\nngrok topilmadi. Mini App Telegram'da ochilmaydi, lekin Admin Panel va brauzer versiyasi ishlaydi.");
     console.warn('   ngrok o\'rnating: https://ngrok.com/download');
     return null;
   }
@@ -97,7 +97,7 @@ async function startNgrok() {
       url = await getNgrokUrl();
     }
     if (!url) {
-      console.warn('\n⚠️  ngrok manzilini olib bo\'lmadi.');
+      console.warn('\nngrok manzilini olib bo\'lmadi.');
       if (/authtoken|ERR_NGROK_4018/i.test(errText)) {
         console.warn("   ngrok tokeni noto'g'ri yoki yo'q. .env dagi NGROK_AUTHTOKEN ni tekshiring yoki shu buyruqni bajaring:");
         console.warn('   ngrok config add-authtoken SIZNING_TOKENINGIZ');
@@ -115,7 +115,7 @@ async function main() {
   ensureEnv();
   installIfNeeded();
 
-  log("Baza tayyorlanmoqda (migratsiya + boshlang'ich pizzalar)...");
+  log("Baza tayyorlanmoqda (migratsiya + boshlang'ich taomlar)...");
   run(npm, ['run', 'db:migrate']);
   run(npm, ['run', 'db:seed']);
 
@@ -124,7 +124,7 @@ async function main() {
   log('Hammasi ishga tushirilmoqda...');
   console.log('   • Admin Panel:  http://localhost:5174');
   console.log('   • Mini App:     http://localhost:5173');
-  if (url) console.log("   • Telegram'da botingizga /start yozing → «🍕 Menyu»");
+  if (url) console.log("   • Telegram'da botingizga /start yozing → «Menyu»");
   console.log("   To'xtatish uchun: Ctrl + C\n");
 
   const dev = spawn(npm, ['run', 'dev'], { cwd: ROOT, stdio: 'inherit', shell: isWin });

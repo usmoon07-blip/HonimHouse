@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, CreditCard, Instagram, MapPin, MessageSquareHeart, Phone, ReceiptText, RotateCcw, Send } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PageTitle } from '../components/Header.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { LANGS } from '../lib/i18n.js';
@@ -35,8 +35,8 @@ function OrderCard({ order }) {
 
       {order.status === 'KUTILMOQDA' && order.paymentMethod === 'card' && (
         order.receiptUrl
-          ? <div className="order-pay done"><ReceiptText size={15} /> {t('receiptSent')}</div>
-          : <button type="button" className="order-pay" onClick={() => openPayment(order)}><CreditCard size={15} /> {t('payAndUpload')}</button>
+          ? <div className="order-pay done">{t('receiptSent')}</div>
+          : <button type="button" className="order-pay" onClick={() => openPayment(order)}>{t('payAndUpload')}</button>
       )}
 
       {open && (
@@ -51,18 +51,18 @@ function OrderCard({ order }) {
                 <b>{money(i.price * i.quantity)}</b>
                 {order.status === 'YETKAZILDI' && p && (
                   <button type="button" className="mini-link" onClick={() => openReview(p.id)}>
-                    <MessageSquareHeart size={13} /> {reviewed ? t('myReview') : t('leaveReview')}
+                    {reviewed ? t('myReview') : t('leaveReview')}
                   </button>
                 )}
               </div>
             );
           })}
           <div className="order-line total"><span>{t('total')}</span><b>{money(order.total)}</b></div>
-          {order.location && <p className="order-addr"><MapPin size={13} /> {order.location.split(' | ')[0]}</p>}
+          {order.location && <p className="order-addr">{order.location.split(' | ')[0]}</p>}
         </div>
       )}
       <button type="button" className="btn btn-soft btn-block btn-sm reorder-btn" onClick={reorder}>
-        <RotateCcw size={15} /> {t('reorder')}
+        {t('reorder')}
       </button>
     </div>
   );
@@ -80,7 +80,7 @@ export default function Profile() {
       <PageTitle title={t('profile')} />
 
       <section className="profile-card">
-        <div className="profile-pattern" aria-hidden />
+        <img src="/medallion.png" alt="" className="profile-medallion" aria-hidden />
         <span className="avatar big">{tu?.photo_url ? <img src={tu.photo_url} alt="" /> : initials(name)}</span>
         <div className="profile-info">
           <b>{name}</b>
@@ -115,27 +115,27 @@ export default function Profile() {
             <img src="/logo.png" alt="" className="author-logo" />
             <div>
               <b className="brand-font">{shop.name || 'Honim House'}</b>
-              <small>PIZZA · DELIVERY</small>
+              <small>MILLIY TAOMLAR</small>
             </div>
           </div>
           <div className="contact-list">
             {shop.telegram && (
               <button type="button" className="contact" onClick={() => openLink(`https://t.me/${shop.telegram}`)}>
-                <Send size={18} /><span><small>Telegram</small>@{shop.telegram}</span>
+                <span><small>Telegram</small>@{shop.telegram}</span>
               </button>
             )}
             {shop.instagram && (
               <button type="button" className="contact" onClick={() => openLink(`https://instagram.com/${shop.instagram}`)}>
-                <Instagram size={18} /><span><small>Instagram</small>{shop.instagram}</span>
+                <span><small>Instagram</small>{shop.instagram}</span>
               </button>
             )}
             {shop.phone && (
               <a className="contact" href={`tel:${shop.phone.replace(/\s/g, '')}`}>
-                <Phone size={18} /><span><small>{t('contacts')}</small>{shop.phone}</span>
+                <span><small>{t('contacts')}</small>{shop.phone}</span>
               </a>
             )}
             {shop.address && (
-              <div className="contact"><MapPin size={18} /><span><small>📍</small>{shop.address}</span></div>
+              <div className="contact"><span><small>Manzil</small>{shop.address}</span></div>
             )}
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function Profile() {
       <p className="made-by">
         {t('madeBy').split('usmoai').map((part, i) => (i === 0 ? part : (
           <span key={`${part}${i}`}>
-            <button type="button" className="made-by-link" onClick={() => openLink('https://t.me/usmoai')}>@usmoai <Send size={10} /></button>
+            <button type="button" className="made-by-link" onClick={() => openLink('https://t.me/usmoai')}>@usmoai</button>
             {part}
           </span>
         )))}

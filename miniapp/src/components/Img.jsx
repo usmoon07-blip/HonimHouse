@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { mediaUrl } from '../lib/api.js';
 
 /** Rasm: yuklanguncha shimmer, xato bo'lsa naqshli zaxira fon */
-export default function Img({ src, alt = '', className = '', emoji = '🍕', eager = false }) {
+export default function Img({ src, alt = '', className = '', eager = false }) {
   const [state, setState] = useState(src ? 'loading' : 'error');
   return (
     <div className={`img ${state} ${className}`}>
@@ -16,7 +16,7 @@ export default function Img({ src, alt = '', className = '', emoji = '🍕', eag
           onError={() => setState('error')}
         />
       )}
-      {state === 'error' && <span className="img-fallback" aria-hidden>{emoji}</span>}
+      {state === 'error' && <img className="img-fallback" src="/rosette-sun.png" alt="" aria-hidden />}
     </div>
   );
 }

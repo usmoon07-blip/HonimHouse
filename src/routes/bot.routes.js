@@ -4,28 +4,28 @@ const { t } = require('../utils/i18n');
 
 /** Bo'sh chatda («Boshlash» dan oldin) ko'rinadigan kutib olish matni (512 belgigacha) */
 const DESCRIPTION = {
-  uz: `🍕 ${config.shop.name}ga xush kelibsiz!\n\n`
-    + "🔥 Issiqqina pizzalar — 30 daqiqada eshigingizgacha\n"
-    + "🛒 Bir necha bosishda buyurtma bering\n"
-    + "💬 Savollaringizga operator javob beradi\n\n"
-    + "👇 «Boshlash» tugmasini bosing va sevimli pizzangizni tanlang!",
-  ru: `🍕 Добро пожаловать в ${config.shop.name}!\n\n`
-    + '🔥 Горячая пицца — до двери за 30 минут\n'
-    + '🛒 Заказ в несколько касаний\n'
-    + '💬 Оператор ответит на ваши вопросы\n\n'
-    + '👇 Нажмите «Старт» и выберите любимую пиццу!',
-  en: `🍕 Welcome to ${config.shop.name}!\n\n`
-    + '🔥 Hot pizza — at your door in 30 minutes\n'
-    + '🛒 Order in just a few taps\n'
-    + '💬 Our operator will answer your questions\n\n'
-    + '👇 Tap «Start» and choose your favourite pizza!',
+  uz: `${config.shop.name} — milliy taom honimni uyingizgacha yetkazib beramiz.\n\n`
+    + "Issiqqina, bug'da pishgan honim — 40 daqiqada eshigingizgacha.\n"
+    + 'Bir necha bosishda buyurtma bering.\n'
+    + 'Savollaringizga operator javob beradi.\n\n'
+    + "«Boshlash» tugmasini bosing va sevimli honimingizni tanlang.",
+  ru: `${config.shop.name} — доставим национальное блюдо ханум к вам домой.\n\n`
+    + 'Горячий ханум на пару — у вашей двери за 40 минут.\n'
+    + 'Заказ в несколько касаний.\n'
+    + 'Оператор ответит на ваши вопросы.\n\n'
+    + 'Нажмите «Старт» и выберите свой ханум.',
+  en: `${config.shop.name} — we deliver the national dish khanum to your home.\n\n`
+    + 'Hot steamed khanum — at your door in 40 minutes.\n'
+    + 'Order in just a few taps.\n'
+    + 'Our operator will answer your questions.\n\n'
+    + 'Tap «Start» and choose your khanum.',
 };
 
 /** Bot profilida ko'rinadigan qisqa tavsif (120 belgigacha) */
 const SHORT_DESCRIPTION = {
-  uz: `🍕 ${config.shop.name} — issiqqina pizzalarni tezkor yetkazib berish.`,
-  ru: `🍕 ${config.shop.name} — быстрая доставка горячей пиццы.`,
-  en: `🍕 ${config.shop.name} — fast delivery of hot pizza.`,
+  uz: `${config.shop.name} — milliy taom honimni tezkor yetkazib berish.`,
+  ru: `${config.shop.name} — быстрая доставка национального блюда ханум.`,
+  en: `${config.shop.name} — fast delivery of the national dish khanum.`,
 };
 
 const ALLOWED_UPDATES = ['message', 'callback_query'];
@@ -59,7 +59,7 @@ async function setupBotUi(bot) {
 
   for (const [lang, code] of [['uz', undefined], ['ru', 'ru'], ['en', 'en']]) {
     const extra = code ? { language_code: code } : {};
-    await bot.api.setMyDescription(DESCRIPTION[lang], extra).catch((e) => console.warn('⚠️  Tavsif saqlanmadi:', e.message));
+    await bot.api.setMyDescription(DESCRIPTION[lang], extra).catch((e) => console.warn('Tavsif saqlanmadi:', e.message));
     await bot.api.setMyShortDescription(SHORT_DESCRIPTION[lang], extra).catch(() => {});
   }
 
@@ -67,12 +67,12 @@ async function setupBotUi(bot) {
     await bot.api.setChatMenuButton({
       menu_button: { type: 'web_app', text: t('uz', 'menuButton'), web_app: { url: config.bot.webAppUrl } },
     });
-    console.log(`📱 Mini App tugmasi ulandi: ${config.bot.webAppUrl}`);
+    console.log(`Mini App tugmasi ulandi: ${config.bot.webAppUrl}`);
   } else {
     await bot.api.setChatMenuButton({ menu_button: { type: 'commands' } });
-    console.warn("⚠️  WEBAPP_URL bo'sh yoki https emas — Mini App tugmasi chiqmaydi.");
+    console.warn("WEBAPP_URL bo'sh yoki https emas — Mini App tugmasi chiqmaydi.");
   }
-  if (!config.bot.ownerId) console.warn("⚠️  OWNER_ID bo'sh — yangi buyurtmalar botda egaga yuborilmaydi (Admin Panelda ko'rinadi).");
+  if (!config.bot.ownerId) console.warn("OWNER_ID bo'sh — yangi buyurtmalar botda egaga yuborilmaydi (Admin Panelda ko'rinadi).");
 }
 
 module.exports = { registerBotRoutes, setupBotUi, ALLOWED_UPDATES };

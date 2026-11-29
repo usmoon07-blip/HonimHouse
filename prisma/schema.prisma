@@ -79,7 +79,7 @@ model Order {
   @@index([createdAt])
 }
 
-/// Yetkazilgan buyurtmadagi pizza haqida mijoz izohi
+/// Yetkazilgan buyurtmadagi taom haqida mijoz izohi
 model Review {
   id        Int      @id @default(autoincrement())
   userId    Int

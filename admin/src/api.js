@@ -76,10 +76,10 @@ export function dateTime(value) {
 }
 
 export const STATUSES = [
-  { id: 'KUTILMOQDA', label: '⏳ Kutilmoqda', tone: 'amber' },
-  { id: 'TAYYORLANMOQDA', label: '👨‍🍳 Tayyorlanmoqda', tone: 'gold' },
-  { id: 'YOLDA', label: "🛵 Yo'lda", tone: 'blue' },
-  { id: 'YETKAZILDI', label: '✅ Yetkazildi', tone: 'green' },
-  { id: 'BEKOR_QILINDI', label: '❌ Bekor qilindi', tone: 'red' },
+  { id: 'KUTILMOQDA', label: 'Kutilmoqda', tone: 'amber' },
+  { id: 'TAYYORLANMOQDA', label: 'Tayyorlanmoqda', tone: 'gold' },
+  { id: 'YOLDA', label: "Yo'lda", tone: 'blue' },
+  { id: 'YETKAZILDI', label: 'Yetkazildi', tone: 'green' },
+  { id: 'BEKOR_QILINDI', label: 'Bekor qilindi', tone: 'red' },
 ];
 export const STATUS_MAP = Object.fromEntries(STATUSES.map((s) => [s.id, s]));

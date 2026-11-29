@@ -49,7 +49,7 @@ export default function ProductSheet() {
       hero={(
         <div className="sheet-hero">
           <div className="sheet-hero-bg" aria-hidden />
-          <Img src={product.imageUrl} alt={loc(product, 'name')} className="sheet-pizza" eager />
+          <Img src={product.imageUrl} alt={loc(product, 'name')} className="sheet-dish" eager />
         </div>
       )}
       footer={(close) => (

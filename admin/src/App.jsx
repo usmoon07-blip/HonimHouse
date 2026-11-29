@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Clapperboard, LogOut, MessageSquareHeart, Pizza, ReceiptText, Settings as SettingsIcon } from 'lucide-react';
+import { BarChart3, Clapperboard, LogOut, MessageSquareHeart, ReceiptText, Settings as SettingsIcon, UtensilsCrossed } from 'lucide-react';
 import NotchNav from './components/NotchNav';
 import InstallButton from './components/InstallButton';
 import InstallPrompt from './components/InstallPrompt';
@@ -14,11 +14,11 @@ import { api, auth, money, setUnauthorizedHandler } from './api';
 
 const PRODUCT_FIELDS = [
   { name: 'imageUrl', label: 'Rasm', type: 'image', full: true, required: true },
-  { name: 'name', label: 'Pizza nomi', required: true },
-  { name: 'category', label: 'Kategoriya', placeholder: "Klassik, Go'shtli...", default: 'Klassik', datalist: 'categories', required: true },
+  { name: 'name', label: 'Taom nomi', required: true },
+  { name: 'category', label: 'Kategoriya', placeholder: "Go'shtli, Sabzavotli...", default: "Go'shtli", datalist: 'categories', required: true },
   { name: 'oldPrice', label: "Eski narx (so'm, ixtiyoriy)", type: 'number', placeholder: 'ustiga chizilib ko\'rinadi' },
   { name: 'newPrice', label: "Yangi narx (so'm)", type: 'number', required: true },
-  { name: 'badge', label: 'Belgi (ixtiyoriy)', placeholder: 'Hit, Yangi, Achchiq' },
+  { name: 'badge', label: 'Belgi (ixtiyoriy)', placeholder: 'Hit, Yangi' },
   { name: 'sortOrder', label: 'Tartib raqami', type: 'number', default: 0 },
   { name: 'description', label: "Ta'rif", type: 'textarea', full: true },
   { name: 'ingredients', label: 'Tarkibi (har bir qatorda bittadan)', type: 'lines', full: true },
@@ -68,7 +68,7 @@ const STORY_COLUMNS = [
 const PAGES = [
   { id: 'analytics', label: 'Statistika', Icon: BarChart3 },
   { id: 'orders', label: 'Buyurtmalar', Icon: ReceiptText },
-  { id: 'products', label: 'Mahsulotlar', Icon: Pizza },
+  { id: 'products', label: 'Mahsulotlar', Icon: UtensilsCrossed },
   { id: 'stories', label: 'Stories', Icon: Clapperboard },
   { id: 'reviews', label: 'Izohlar', Icon: MessageSquareHeart },
   { id: 'settings', label: 'Sozlamalar', Icon: SettingsIcon },
@@ -132,11 +132,11 @@ export default function App() {
           <CrudPage
             key="products"
             title="Mahsulotlar"
-            subtitle="Pizza qo'shish, tahrirlash (narxi, rasmi, nomi) va o'chirish"
+            subtitle="Taom qo'shish, tahrirlash (narxi, rasmi, nomi) va o'chirish"
             resource={api.products}
             fields={PRODUCT_FIELDS}
             columns={PRODUCT_COLUMNS}
-            itemName="pizza"
+            itemName="taom"
           />
         )}
         {page === 'stories' && (

@@ -41,7 +41,7 @@ const Order = {
     });
   },
 
-  /** Mijozga yetkazilgan pizzalar ID'lari (izoh qoldirish uchun) */
+  /** Mijozga yetkazilgan taomlar ID'lari (izoh qoldirish uchun) */
   async deliveredProductIds(userId) {
     const orders = await prisma.order.findMany({ where: { userId, status: 'YETKAZILDI' }, select: { items: true } });
     const ids = new Set();

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, Copy, CreditCard, ImageUp, LoaderCircle, ReceiptText } from 'lucide-react';
+import { Check, Copy, LoaderCircle } from 'lucide-react';
 import { useStore } from '../store/StoreContext.jsx';
 import { api } from '../lib/api.js';
 import { haptic } from '../lib/telegram.js';
@@ -66,7 +66,7 @@ export default function PaymentPanel({ order, onUploaded }) {
       <div className="pay-card">
         <div className="pay-card-pattern" aria-hidden />
         <div className="pay-card-top">
-          <span><CreditCard size={18} /> {t('payCard')}</span>
+          <span>{t('payCard')}</span>
           <small>{t('orderN', { id: order.id })}</small>
         </div>
         {pay.cardNumber ? (
@@ -95,10 +95,10 @@ export default function PaymentPanel({ order, onUploaded }) {
       {pay.note && <p className="pay-note">{pay.note}</p>}
 
       {order.receiptUrl ? (
-        <div className="owned-note"><ReceiptText size={18} /> {t('receiptSent')}</div>
+        <div className="owned-note">{t('receiptSent')}</div>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-lg" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? <LoaderCircle size={19} className="spin" /> : <ImageUp size={19} />}
+          {uploading && <LoaderCircle size={19} className="spin" />}
           {uploading ? t('sending') : t('uploadReceipt')}
         </button>
       )}

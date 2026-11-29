@@ -42,7 +42,7 @@ export default function Catalog() {
       {list.length ? (
         <div className="grid">{list.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       ) : (
-        <div className="empty"><span className="empty-emoji">🤷</span><p>{t('nothing')}</p></div>
+        <div className="empty"><img src="/medallion.png" alt="" className="empty-medallion" /><p>{t('nothing')}</p></div>
       )}
     </div>
   );

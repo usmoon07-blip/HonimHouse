@@ -27,7 +27,7 @@ const schemas = {
     cardEnabled: z.enum(['true', 'false']).optional(),
   }),
   product: z.object({
-    name: z.string().trim().min(2, 'Pizza nomini kiriting').max(80),
+    name: z.string().trim().min(2, 'Taom nomini kiriting').max(80),
     nameRu: optText(80),
     nameEn: optText(80),
     description: z.string().trim().max(2000).optional().default(''),

@@ -1,4 +1,4 @@
-/* Biznes egasi uchun statistika: tushum, o'rtacha chek, pizzalar reytingi, faol soatlar, auditoriya */
+/* Biznes egasi uchun statistika: tushum, o'rtacha chek, taomlar reytingi, faol soatlar, auditoriya */
 const { prisma } = require('../database/connection');
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -32,9 +32,9 @@ function summarize(orders) {
     conversion: pct(delivered.length, orders.length),
     cancelRate: pct(cancelled.length, orders.length),
     activeAmount: active.reduce((s, o) => s + o.total, 0),
-    pizzas: orders.reduce((s, o) => s + (Array.isArray(o.items) ? o.items : []).filter((i) => i.productId).reduce((a, i) => a + i.quantity, 0), 0),
+    portions: orders.reduce((s, o) => s + (Array.isArray(o.items) ? o.items : []).filter((i) => i.productId).reduce((a, i) => a + i.quantity, 0), 0),
     cardShare: pct(orders.filter((o) => o.paymentMethod === 'card').length, orders.length),
-    colaShare: pct(orders.filter((o) => (Array.isArray(o.items) ? o.items : []).some((i) => !i.productId)).length, orders.length),
+    extraShare: pct(orders.filter((o) => (Array.isArray(o.items) ? o.items : []).some((i) => !i.productId)).length, orders.length),
   };
 }
 
@@ -85,7 +85,7 @@ async function analytics(periodParam) {
     daily.push({ date: k, ...(byDay.get(k) || { revenue: 0, orders: 0, delivered: 0 }) });
   }
 
-  // Pizzalar reytingi
+  // Taomlar reytingi
   const ratingMap = new Map(reviewAgg.map((r) => [r.productId, r]));
   const stats = new Map(products.map((p) => [p.id, {
     id: p.id, name: p.name, price: p.newPrice, isActive: p.isActive, qty: 0, orders: 0, revenue: 0,

@@ -51,7 +51,7 @@ app.use((err, req, res, next) => {
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ message: 'Rasm hajmi 5 MB dan oshmasligi kerak' });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ message: "Noto'g'ri JSON" });
   const status = err.status || 500;
-  if (status >= 500) console.error('❌ Server xatosi:', err);
+  if (status >= 500) console.error('Server xatosi:', err);
   return res.status(status).json({ message: status >= 500 ? 'Serverda xatolik yuz berdi' : err.message });
 });
 
@@ -65,21 +65,21 @@ async function startBot() {
     bot.start({
       drop_pending_updates: true,
       allowed_updates: ALLOWED_UPDATES,
-      onStart: (info) => console.log(`🤖 Bot ishga tushdi: @${info.username}`),
-    }).catch((err) => console.error("❌ Bot to'xtadi:", err.message));
+      onStart: (info) => console.log(`Bot ishga tushdi: @${info.username}`),
+    }).catch((err) => console.error("Bot to'xtadi:", err.message));
   } catch (err) {
-    console.error("❌ Botni ishga tushirib bo'lmadi. BOT_TOKEN va internetni tekshiring:", err.message);
+    console.error("Botni ishga tushirib bo'lmadi. BOT_TOKEN va internetni tekshiring:", err.message);
   }
 }
 
 async function main() {
   await connectDatabase();
   await Product.seedIfEmpty();
-  const server = app.listen(config.port, () => console.log(`🚀 API ishga tushdi: http://localhost:${config.port}`));
+  const server = app.listen(config.port, () => console.log(`API ishga tushdi: http://localhost:${config.port}`));
   await startBot();
 
   const shutdown = async () => {
-    console.log("\n⏹️  To'xtatilmoqda...");
+    console.log("\nTo'xtatilmoqda...");
     server.close();
     if (bot && bot.isRunning()) await bot.stop();
     await disconnectDatabase();
@@ -90,9 +90,9 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('❌ Ishga tushirishda xatolik:', err.message);
+  console.error('Ishga tushirishda xatolik:', err.message);
   if (/DATABASE_URL|connect|P1001|P1000|P3009|does not exist/i.test(err.message)) {
-    console.error("👉 DATABASE_URL to'g'riligini tekshiring va `npx prisma migrate deploy` ni bajaring.");
+    console.error("DATABASE_URL to'g'riligini tekshiring va `npx prisma migrate deploy` ni bajaring.");
   }
   process.exit(1);
 });

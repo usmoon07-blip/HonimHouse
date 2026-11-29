@@ -8,26 +8,26 @@ const Upload = require('../models/Upload');
 const { money, escapeHtml } = require('../utils/format');
 const { t, normalizeLang } = require('../utils/i18n');
 
-const LANG_BUTTONS = [['uz', "🇺🇿 O'zbekcha"], ['ru', '🇷🇺 Русский'], ['en', '🇬🇧 English']];
+const LANG_BUTTONS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']];
 
 const langOf = (user, from) => user?.language || normalizeLang(from?.language_code);
 const isOwner = (id) => Boolean(config.bot.ownerId) && String(id) === config.bot.ownerId;
 
 /** Buyurtma holatlari ketma-ketligi: egasiga keyingi qadam tugmalari */
 const NEXT_STEPS = {
-  KUTILMOQDA: [['👨‍🍳 Tayyorlash', 'TAYYORLANMOQDA'], ['❌ Bekor qilish', 'BEKOR_QILINDI']],
-  TAYYORLANMOQDA: [["🛵 Yo'lga chiqdi", 'YOLDA'], ['❌ Bekor qilish', 'BEKOR_QILINDI']],
-  YOLDA: [['✅ Yetkazildi', 'YETKAZILDI']],
+  KUTILMOQDA: [['Tayyorlash', 'TAYYORLANMOQDA'], ['Bekor qilish', 'BEKOR_QILINDI']],
+  TAYYORLANMOQDA: [["Yo'lga chiqdi", 'YOLDA'], ['Bekor qilish', 'BEKOR_QILINDI']],
+  YOLDA: [['Yetkazildi', 'YETKAZILDI']],
   YETKAZILDI: [],
   BEKOR_QILINDI: [],
 };
 
 const STATUS_UZ = {
-  KUTILMOQDA: '⏳ Kutilmoqda',
-  TAYYORLANMOQDA: '👨‍🍳 Tayyorlanmoqda',
-  YOLDA: "🛵 Yo'lda",
-  YETKAZILDI: '✅ Yetkazildi',
-  BEKOR_QILINDI: '❌ Bekor qilindi',
+  KUTILMOQDA: 'Kutilmoqda',
+  TAYYORLANMOQDA: 'Tayyorlanmoqda',
+  YOLDA: "Yo'lda",
+  YETKAZILDI: 'Yetkazildi',
+  BEKOR_QILINDI: 'Bekor qilindi',
 };
 
 function ownerButtons(order) {
@@ -52,7 +52,7 @@ function itemsText(items) {
 function locationText(location) {
   return String(location || '')
     .split(' | ')
-    .map((p) => (p.startsWith('http') ? `<a href="${escapeHtml(p)}">📍 Xaritada ochish</a>` : escapeHtml(p)))
+    .map((p) => (p.startsWith('http') ? `<a href="${escapeHtml(p)}">Xaritada ochish</a>` : escapeHtml(p)))
     .join('\n');
 }
 
@@ -70,34 +70,34 @@ function welcomeText(name) {
   const n = escapeHtml(name);
   const shop = escapeHtml(config.shop.name);
   return [
-    `🇺🇿 <b>Assalomu alaykum, ${n}!</b> 👋`,
+    `<b>Assalomu alaykum, ${n}!</b>`,
     '',
-    `<b>${shop}</b>ga xush kelibsiz! 🍕 Issiqqina pizzalarni buyurtma qilish uchun quyidagi «Menyu» tugmasini bosing.`,
+    `<b>${shop}</b>ga xush kelibsiz! Issiqqina honim buyurtma qilish uchun quyidagi «Menyu» tugmasini bosing.`,
     '',
-    "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz. 💬",
-    '',
-    '',
-    `🇷🇺 <b>Здравствуйте, ${n}!</b> 👋`,
-    '',
-    `Добро пожаловать в <b>${shop}</b>! 🍕 Чтобы заказать горячую пиццу, нажмите кнопку «Меню» ниже.`,
-    '',
-    'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим. 💬',
+    "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz.",
     '',
     '',
-    `🇬🇧 <b>Hello, ${n}!</b> 👋`,
+    `<b>Здравствуйте, ${n}!</b>`,
     '',
-    `Welcome to <b>${shop}</b>! 🍕 To order a hot pizza, tap the «Menu» button below.`,
+    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать горячий ханум, нажмите кнопку «Меню» ниже.`,
     '',
-    "If you have any questions, write them here — we'll be sure to reply. 💬",
+    'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим.',
     '',
     '',
-    '🌐 <b>Tilni tanlang / Выберите язык / Choose language</b> 👇',
+    `<b>Hello, ${n}!</b>`,
+    '',
+    `Welcome to <b>${shop}</b>! To order hot khanum, tap the «Menu» button below.`,
+    '',
+    "If you have any questions, write them here — we'll be sure to reply.",
+    '',
+    '',
+    '<b>Tilni tanlang / Выберите язык / Choose language</b>',
   ].join('\n');
 }
 
 function welcomeKeyboard() {
   const kb = new InlineKeyboard();
-  if (config.webAppIsHttps) kb.webApp('🍕 Menyu / Меню / Menu', config.bot.webAppUrl).row();
+  if (config.webAppIsHttps) kb.webApp('Menyu / Меню / Menu', config.bot.webAppUrl).row();
   LANG_BUTTONS.forEach(([code, label]) => kb.text(label, `lang:${code}`));
   return kb;
 }
@@ -106,22 +106,22 @@ function welcomeKeyboard() {
 async function toOwner(text, extra = {}) {
   if (!bot || !config.bot.ownerId) return;
   await bot.api.sendMessage(config.bot.ownerId, text, { parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...extra })
-    .catch((e) => console.warn('⚠️  Egaga xabar yuborilmadi (egasi botga /start bosganmi?):', e.message));
+    .catch((e) => console.warn('Egaga xabar yuborilmadi (egasi botga /start bosganmi?):', e.message));
 }
 
 function ownerOrderText(order, title) {
   const u = order.user || {};
   return [
     `<b>${title} #${order.id}</b>`,
-    `👤 ${escapeHtml(order.customerName)}${u.username ? ` (@${escapeHtml(u.username)})` : ''}`,
-    `📞 ${escapeHtml(order.phone)}`,
+    `Mijoz: ${escapeHtml(order.customerName)}${u.username ? ` (@${escapeHtml(u.username)})` : ''}`,
+    `Telefon: ${escapeHtml(order.phone)}`,
     '',
     itemsText(order.items),
     '',
-    `💰 Jami: <b>${money(order.total)}</b>`,
-    `💳 To'lov: ${order.paymentMethod === 'card' ? "Karta orqali o'tkazma" : 'Naqd (kuryerga)'}`,
-    `📍 ${locationText(order.location)}`,
-    order.comment ? `💬 Izoh: ${escapeHtml(order.comment)}` : '',
+    `Jami: <b>${money(order.total)}</b>`,
+    `To'lov: ${order.paymentMethod === 'card' ? "Karta orqali o'tkazma" : 'Naqd (kuryerga)'}`,
+    `Manzil: ${locationText(order.location)}`,
+    order.comment ? `Izoh: ${escapeHtml(order.comment)}` : '',
     '',
     `Holat: <b>${STATUS_UZ[order.status]}</b>`,
   ].filter((l) => l !== null && l !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
@@ -144,7 +144,7 @@ const botController = {
   async chooseLanguage(ctx) {
     const kb = new InlineKeyboard();
     LANG_BUTTONS.forEach(([code, label]) => kb.text(label, `lang:${code}`));
-    return ctx.reply(`🌐 ${t('uz', 'chooseLang')}`, { reply_markup: kb });
+    return ctx.reply(t('uz', 'chooseLang'), { reply_markup: kb });
   },
 
   async setLanguage(ctx) {
@@ -168,9 +168,9 @@ const botController = {
       const lang = langOf(target);
       try {
         await bot.api.sendMessage(m[1], `${t(lang, 'supportReply', { shop: escapeHtml(config.shop.name) })}\n\n${escapeHtml(text)}`, { parse_mode: 'HTML' });
-        return ctx.reply('✅ Javobingiz mijozga yuborildi.', { reply_parameters: { message_id: ctx.message.message_id } });
+        return ctx.reply('Javobingiz mijozga yuborildi.', { reply_parameters: { message_id: ctx.message.message_id } });
       } catch (e) {
-        return ctx.reply(`❌ Javob yuborilmadi: ${e.message}`);
+        return ctx.reply(`Javob yuborilmadi: ${e.message}`);
       }
     }
     const user = await User.upsertFromTelegram(ctx.from);
@@ -178,13 +178,13 @@ const botController = {
     if (config.bot.ownerId) {
       const who = [user.name, user.username ? `@${user.username}` : '', user.phone || ''].filter(Boolean).join(' · ');
       await toOwner([
-        '✉️ <b>Yangi savol</b>',
+        '<b>Yangi savol</b>',
         `Kimdan: ${escapeHtml(who)}`,
         `ID: ${user.telegramId}`,
         '',
         escapeHtml(text),
         '',
-        '↩️ <i>Javob berish uchun shu xabarga «Javob berish» (Reply) qiling.</i>',
+        '<i>Javob berish uchun shu xabarga «Javob berish» (Reply) qiling.</i>',
       ].join('\n'));
     }
     return ctx.reply(t(lang, 'supportSent'), { reply_markup: appKeyboard(lang) });
@@ -210,7 +210,7 @@ const botController = {
     if (config.shop.phone) lines.push(`${t(lang, 'phone')}: ${config.shop.phone}`);
     if (config.shop.telegram) lines.push(`Telegram: @${config.shop.telegram}`);
     if (config.shop.instagram) lines.push(`Instagram: instagram.com/${config.shop.instagram}`);
-    if (config.shop.address) lines.push(`📍 ${config.shop.address}`);
+    if (config.shop.address) lines.push(`Manzil: ${config.shop.address}`);
     lines.push('', t(lang, 'helpCommands'));
     return ctx.reply(lines.join('\n'), { reply_markup: appKeyboard(lang) });
   },
@@ -230,7 +230,7 @@ const botController = {
     const phone = contact.phone_number.startsWith('+') ? contact.phone_number : `+${contact.phone_number}`;
     await User.setPhone(user.id, phone);
     await ctx.reply(t(lang, 'phoneSaved'), { reply_markup: { remove_keyboard: true } });
-    if (config.webAppIsHttps) await ctx.reply('👇', { reply_markup: appKeyboard(lang) });
+    if (config.webAppIsHttps) await ctx.reply('', { reply_markup: appKeyboard(lang) });
     return undefined;
   },
 
@@ -266,7 +266,7 @@ const botController = {
     if (!order) return ctx.answerCallbackQuery({ text: 'Buyurtma topilmadi', show_alert: true });
     await ctx.answerCallbackQuery({ text: STATUS_UZ[status] });
     const msg = ctx.callbackQuery.message;
-    const title = msg?.caption != null ? "🧾 Chek keldi — buyurtma" : '🍕 Yangi buyurtma';
+    const title = msg?.caption != null ? 'Chek keldi — buyurtma' : 'Yangi buyurtma';
     const text = ownerOrderText(order, title);
     const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(order) };
     const edit = msg?.caption != null
@@ -287,7 +287,7 @@ async function changeOrderStatus(id, status) {
   if (!before) return null;
   if (before.status === status) return before;
   const order = await Order.setStatus(id, status);
-  notifyOrderStatus(order).catch((e) => console.error('❌ Bot xabari yuborilmadi:', e.message));
+  notifyOrderStatus(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
   return order;
 }
 
@@ -298,12 +298,12 @@ async function notifyOrderCreated(order) {
   const lines = [
     t(lang, 'orderAccepted'),
     '',
-    `🧾 <b>${t(lang, 'order')} #${order.id}</b>`,
+    `<b>${t(lang, 'order')} #${order.id}</b>`,
     itemsText(order.items),
     '',
-    `💰 ${t(lang, 'total')}: <b>${money(order.total)}</b>`,
-    `💳 ${t(lang, 'payment')}: ${t(lang, order.paymentMethod === 'card' ? 'pay_card' : 'pay_cash')}`,
-    `📍 ${locationText(order.location)}`,
+    `${t(lang, 'total')}: <b>${money(order.total)}</b>`,
+    `${t(lang, 'payment')}: ${t(lang, order.paymentMethod === 'card' ? 'pay_card' : 'pay_cash')}`,
+    `${t(lang, 'address')}: ${locationText(order.location)}`,
   ];
   if (order.paymentMethod === 'card') {
     const pay = await Setting.payment();
@@ -322,7 +322,7 @@ async function notifyOrderCreated(order) {
   await bot.api.sendMessage(order.user.telegramId, lines.join('\n'), {
     parse_mode: 'HTML', link_preview_options: { is_disabled: true },
   }).catch((e) => console.error('Mijozga xabar yuborilmadi:', e.message));
-  await toOwner(ownerOrderText(order, '🍕 Yangi buyurtma'), { reply_markup: ownerButtons(order) });
+  await toOwner(ownerOrderText(order, 'Yangi buyurtma'), { reply_markup: ownerButtons(order) });
 }
 
 /** Chek qabul qilinganda mijozga tasdiq, egasiga chek rasmi tugmalar bilan */
@@ -331,13 +331,13 @@ async function notifyReceiptReceived(order, imageBuffer) {
   const lang = langOf(order.user);
   await bot.api.sendMessage(order.user.telegramId, t(lang, 'receiptReceived', { id: order.id })).catch(() => {});
   if (!config.bot.ownerId) return;
-  const caption = `${ownerOrderText(order, '🧾 Chek keldi — buyurtma')}\n\nSummani tekshiring va tasdiqlang 👇`;
+  const caption = `${ownerOrderText(order, 'Chek keldi — buyurtma')}\n\nSummani tekshiring va tasdiqlang`;
   const opts = { caption: caption.slice(0, 1024), parse_mode: 'HTML', reply_markup: ownerButtons(order) };
   try {
     if (imageBuffer) await bot.api.sendPhoto(config.bot.ownerId, new InputFile(imageBuffer, 'chek.jpg'), opts);
     else await toOwner(caption, { reply_markup: ownerButtons(order) });
   } catch (e) {
-    console.warn('⚠️  Egaga chek yuborilmadi (egasi botga /start bosganmi?):', e.message);
+    console.warn('Egaga chek yuborilmadi (egasi botga /start bosganmi?):', e.message);
   }
 }
 

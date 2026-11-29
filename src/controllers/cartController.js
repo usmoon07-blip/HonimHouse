@@ -20,7 +20,7 @@ const schemas = {
       productId: z.number().int().positive(),
       quantity: z.number().int().min(1).max(50),
     })).min(1, 'err.cartEmpty').max(30),
-    addCola: z.boolean().optional().default(false),
+    addExtra: z.boolean().optional().default(false),
     customerName: z.string().trim().min(2, 'err.name').max(80),
     phone: z.string().trim().regex(PHONE_RE, 'err.phone'),
     location: z.string().trim().min(3, 'err.location').max(500),
@@ -40,7 +40,7 @@ const cartController = {
   async config(req, res) {
     res.json({
       payment: await Setting.payment(),
-      colaPrice: config.colaPrice,
+      extra: config.extra,
       shop: {
         name: config.shop.name,
         phone: config.shop.phone,
@@ -95,7 +95,7 @@ const cartController = {
   },
 
   async createOrder(req, res) {
-    const { items, addCola, customerName, phone, location, comment, paymentMethod } = req.body;
+    const { items, addExtra, customerName, phone, location, comment, paymentMethod } = req.body;
     const products = await Product.findManyActive(items.map((i) => i.productId));
     const byId = new Map(products.map((p) => [p.id, p]));
     if (items.some((i) => !byId.has(i.productId))) {
@@ -109,7 +109,7 @@ const cartController = {
       const p = byId.get(productId);
       return { productId, name: p.name, price: p.newPrice, quantity, imageUrl: p.imageUrl };
     });
-    if (addCola) orderItems.push({ productId: null, name: 'Coca-Cola 0.5L', price: config.colaPrice, quantity: 1, imageUrl: null });
+    if (addExtra) orderItems.push({ productId: null, name: config.extra.name, price: config.extra.price, quantity: 1, imageUrl: null });
     const total = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
     const pay = await Setting.payment();
@@ -126,7 +126,7 @@ const cartController = {
       comment: comment || null,
       paymentMethod: method,
     });
-    notifyOrderCreated(order).catch((e) => console.error('❌ Bot xabari yuborilmadi:', e.message));
+    notifyOrderCreated(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
     return res.status(201).json(order);
   },
 
@@ -139,7 +139,7 @@ const cartController = {
     }
     const saved = await Upload.create({ mimeType: req.file.mimetype, data: req.file.buffer });
     const updated = await Order.setReceipt(order.id, `/uploads/${saved.id}`);
-    notifyReceiptReceived(updated, req.file.buffer).catch((e) => console.error('❌ Bot xabari yuborilmadi:', e.message));
+    notifyReceiptReceived(updated, req.file.buffer).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
     return res.json(updated);
   },
 

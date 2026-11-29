@@ -1,23 +1,24 @@
-# 🍕 Honim House — Telegram Bot + Mini App + Admin Panel
+# Honim House — Telegram Bot + Mini App + Admin Panel
 
 Loyiha 3 qismdan iborat va to'liq **sizning kompyuteringizda (localhost)** ishlaydi:
 
 | Qism | Manzil | Vazifasi |
 |---|---|---|
 | **Backend (API + Bot)** | `http://localhost:4000` | Baza, buyurtmalar, Telegram bot |
-| **Mini App** (mijozlar uchun) | `http://localhost:5173` | Telegram ichida ochiladigan pizza do'koni |
+| **Mini App** (mijozlar uchun) | `http://localhost:5173` | Telegram ichida ochiladigan milliy taom — honim do'koni |
 | **Admin Panel** | `http://localhost:5174` | Statistika, buyurtmalar, mahsulotlar, stories, izohlar, sozlamalar |
 
-Dizayn **Honim House** logosidagi ranglarda (krem `#FBF8F0`, qizil `#C62F2F`, havorang `#4C97BD`,
-zumrad `#1F9E72`, oltin `#EDB94E`, terrakota `#B8642E`) va zellige naqshi bilan.
+Dizayn logo olingan asl zellige naqshi asosida: krem `#FFFDF4`, kobalt ko'k `#1F3D9C`, qizil `#E1262B`,
+zumrad `#0F9D6C`, havorang `#3FB0DE`, sariq `#F5C11B`, oxra `#C77F26`. Naqsh rasmlari: `miniapp/public` va `admin/public`
+(`ornament.jpg`, `band*.jpg`, `medallion.png`, `rosette-*.png`).
 Mini App va Admin Panel — 3 tilda (o'zbek, rus, ingliz).
 
 ## Ish jarayoni
 1. Mijoz botda `/start` bosadi → 3 tildagi kutib olish xabari, til tanlash va telefon raqamini yuborish.
-2. Mini App'da pizza tanlab, buyurtmani tasdiqlaydi (naqd yoki karta orqali) → Mini App yopiladi →
-   bot: *"Buyurtmangiz muvaffaqiyatli qabul qilindi! Kuryerimiz tez orada bog'lanadi 🍕"*
+2. Mini App'da honim tanlab, buyurtmani tasdiqlaydi (naqd yoki karta orqali) → Mini App yopiladi →
+   bot: *"Buyurtmangiz muvaffaqiyatli qabul qilindi! Kuryerimiz tez orada bog'lanadi."*
 3. Buyurtma Admin Panelda ovozli signal bilan paydo bo'ladi. `OWNER_ID` yozilgan bo'lsa, bot egasiga ham
-   tugmalar bilan keladi: **👨‍🍳 Tayyorlash → 🛵 Yo'lga chiqdi → ✅ Yetkazildi** (yoki ❌ Bekor qilish).
+   tugmalar bilan keladi: **Tayyorlash → Yo'lga chiqdi → Yetkazildi** (yoki Bekor qilish).
 4. Holat har o'zgarganda mijozga botda xabar boradi. Yetkazilgandan keyin mijoz Mini App'da izoh qoldiradi.
 5. Karta orqali to'lovda mijoz chek rasmini Mini App'dan yoki botga yuboradi — chek egasiga va Admin Panelga keladi.
 6. Mijoz botga oddiy matn yozsa — savol egasiga boradi; egasi shu xabarga **Reply** qilsa, javob mijozga yetadi.
@@ -40,8 +41,10 @@ ngrok http 5173   # alohida terminalda; https manzilni .env dagi WEBAPP_URL ga y
 | `npm run go` | START skriptining o'zi (hammasi bitta buyruqda) |
 | `npm run dev` | Hammasini ishga tushirish |
 | `npm run db:migrate` | Bazada jadvallarni yaratish |
-| `npm run db:seed` | 4 ta pizza va 4 ta story qo'shish |
+| `npm run db:seed` | 4 ta honim va 4 ta story qo'shish (rasmlar `prisma/seed-images` dan) |
 | `npm run db:studio` | Bazani brauzerda ko'rish |
+
+Boshlang'ich taom rasmlari naqsh medalyonlaridan yasalgan — Admin Panel → Mahsulotlar'da haqiqiy suratlarni yuklang.
 
 ## Bot buyruqlari
 `/start` · `/buyurtmalarim` · `/telefon` · `/til` · `/yordam` — 3 tilda, bot tavsifi ham 3 tilda o'rnatiladi.

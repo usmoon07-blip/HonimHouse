@@ -4,7 +4,7 @@ import ProductCard from './ProductCard.jsx';
 const AUTO_MS = 2800;
 const RESUME_MS = 6000;
 
-/** «Ommabop»: o'z-o'zidan yonga suriladigan karusel, markazdagi pizza — katta */
+/** «Ommabop»: o'z-o'zidan yonga suriladigan karusel, markazdagi taom — katta */
 export default function PopularCarousel({ products }) {
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);

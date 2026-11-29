@@ -39,7 +39,7 @@ export default function Reviews() {
       <div className="page-head">
         <div>
           <h1>Izohlar</h1>
-          <p className="muted">Pizza yetkazilgan mijozlar qoldirgan izohlar. Keraksizini yashirishingiz mumkin.</p>
+          <p className="muted">Taom yetkazilgan mijozlar qoldirgan izohlar. Keraksizini yashirishingiz mumkin.</p>
         </div>
       </div>
 
@@ -51,7 +51,7 @@ export default function Reviews() {
             <tr>
               <th>Sana</th>
               <th>Mijoz</th>
-              <th>Pizza</th>
+              <th>Taom</th>
               <th>Baho</th>
               <th>Izoh</th>
               <th>Ko'rinsin</th>

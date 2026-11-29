@@ -1,7 +1,7 @@
 {
   "name": "Honim House — Admin Panel",
   "short_name": "Honim Admin",
-  "description": "Buyurtmalar, pizzalar va statistika",
+  "description": "Buyurtmalar, taomlar va statistika",
   "id": "./",
   "start_url": "./",
   "scope": "./",

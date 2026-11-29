@@ -4,9 +4,9 @@ import { LANGS } from '../lib/i18n.js';
 import { haptic } from '../lib/telegram.js';
 
 const SLIDES = [
-  { emoji: '🍕', title: 'ob1Title', text: 'ob1Text', tone: 'red' },
-  { emoji: '📱', title: 'ob2Title', text: 'ob2Text', tone: 'blue' },
-  { emoji: '❤️', title: 'ob3Title', text: 'ob3Text', tone: 'gold' },
+  { img: '/logo.png', title: 'ob1Title', text: 'ob1Text' },
+  { img: '/medallion.png', title: 'ob2Title', text: 'ob2Text' },
+  { img: '/rosette-red.png', title: 'ob3Title', text: 'ob3Text' },
 ];
 
 export default function Onboarding({ onDone }) {
@@ -33,7 +33,7 @@ export default function Onboarding({ onDone }) {
         startX.current = null;
       }}
     >
-      <div className="pattern-band" aria-hidden />
+      <div className="onboarding-ornament" aria-hidden />
       <div className="onboarding-top">
         <div className="lang-mini">
           {LANGS.map((l) => (
@@ -46,9 +46,8 @@ export default function Onboarding({ onDone }) {
       <div className="onboarding-track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {SLIDES.map((s, i) => (
           <div className="onboarding-slide" key={s.title}>
-            <div className={`onboarding-visual tone-${s.tone}`}>
-              {i === 0 ? <img src="/logo.png" alt="Honim House" className="ob-logo" /> : null}
-              <span className={i === 0 ? 'ob-emoji small' : 'ob-emoji'}>{s.emoji}</span>
+            <div className="onboarding-visual">
+              <img src={s.img} alt="" className={i === index ? 'ob-img on' : 'ob-img'} />
             </div>
             <h1>{t(s.title)}</h1>
             <p>{t(s.text)}</p>

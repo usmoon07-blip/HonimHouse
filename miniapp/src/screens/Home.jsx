@@ -1,4 +1,4 @@
-import { ArrowRight, Search, Bike } from 'lucide-react';
+import { Search } from 'lucide-react';
 import PopularCarousel from '../components/PopularCarousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Img from '../components/Img.jsx';
@@ -28,7 +28,7 @@ export default function Home() {
   return (
     <div className="page">
       <div className="greeting">
-        <p>{t(greetKey())} 👋</p>
+        <p>{t(greetKey())}</p>
         <h1>{name}</h1>
         <span>{t('greetingSub')}</span>
       </div>
@@ -36,15 +36,12 @@ export default function Home() {
       <StoriesRow />
 
       <section className="hero" onClick={() => openCategory('all')}>
-        <div className="hero-pattern" aria-hidden />
+        <div className="hero-ornament" aria-hidden />
         <div className="hero-text">
-          <span className="chip-light"><Bike size={13} /> {t('heroTag')}</span>
+          <span className="chip-light">{t('heroTag')}</span>
           <h2>{t('heroTitle')}</h2>
-          <button type="button" className="btn btn-primary btn-sm">
-            {t('heroBtn')} <ArrowRight size={16} />
-          </button>
+          <button type="button" className="btn btn-primary btn-sm">{t('heroBtn')}</button>
         </div>
-        <img src="/logo.png" alt="" className="hero-logo" />
       </section>
 
       <button type="button" className="search-fake" onClick={() => openCategory('all')}>
@@ -79,8 +76,8 @@ export default function Home() {
 
       <section className="stats-strip">
         <div><b>10 000+</b><span>{t('statClients')}</span></div>
-        <div><b>30</b><span>{t('statMinutes')}</span></div>
-        <div><b>4.9 ★</b><span>{t('statRating')}</span></div>
+        <div><b>40</b><span>{t('statMinutes')}</span></div>
+        <div><b>4.9</b><span>{t('statRating')}</span></div>
       </section>
 
       {reviews.length > 0 && (

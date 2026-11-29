@@ -31,7 +31,7 @@ export default function Settings() {
     setSaving(true);
     try {
       await api.saveSettings(form);
-      setMessage("✅ Saqlandi.");
+      setMessage("Saqlandi.");
     } catch (err) {
       setError(err.message);
     } finally {

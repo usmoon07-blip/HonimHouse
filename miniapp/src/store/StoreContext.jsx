@@ -97,7 +97,7 @@ export function StoreProvider({ children }) {
 
   const productMap = useMemo(() => new Map(catalog.products.map((p) => [p.id, p])), [catalog.products]);
 
-  // Menyudan olib tashlangan pizzalarni savatchadan tozalash
+  // Menyudan olib tashlangan taomlarni savatchadan tozalash
   useEffect(() => {
     if (status !== 'ready') return;
     setCart((prev) => {

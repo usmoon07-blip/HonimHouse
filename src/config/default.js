@@ -32,12 +32,13 @@ const config = {
     cardHolder: clean(process.env.CARD_HOLDER),
   },
 
-  colaPrice: 5000,
+  /** Savatchadagi qo'shimcha: qatiq */
+  extra: { name: 'Qatiq', price: 5000 },
   initDataMaxAgeSec: 60 * 60 * 24,
 };
 
 if (!config.databaseUrl) {
-  console.error('❌ .env faylida DATABASE_URL topilmadi!');
+  console.error('.env faylida DATABASE_URL topilmadi!');
   process.exit(1);
 }
 
