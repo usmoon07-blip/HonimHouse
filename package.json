@@ -1,0 +1,33 @@
+{
+  "name": "honim-pizza-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pizza yetkazib berish: Telegram Bot + API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "install:all": "npm install && npm install --prefix miniapp && npm install --prefix admin",
+    "postinstall": "prisma generate",
+    "dev:all": "concurrently -k -n API,MINIAPP,ADMIN -c red,green,blue \"npm run dev\" \"npm run dev --prefix miniapp\" \"npm run dev --prefix admin\""
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "cors": "^2.8.5",
+    "dotenv": "16.6.1",
+    "express": "^5.1.0",
+    "grammy": "^1.36.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "nodemon": "^3.1.10",
+    "prisma": "6.19.3"
+  }
+}
