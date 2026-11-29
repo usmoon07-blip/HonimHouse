@@ -500,3 +500,48 @@ h1, h2, h3, h4, p { margin: 0; }
 .feedback-cta span { display: flex; flex-direction: column; gap: 2px; }
 .feedback-cta b { color: var(--primary-dark); font-size: 15px; }
 .feedback-cta small { color: var(--ink-soft); font-size: 12.5px; line-height: 1.35; }
+
+/* ============ Moslashuvchanlik: ekran hech qachon yonga surilmaydi ============ */
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+.app, .screen, .page { max-width: 100%; }
+.cart-list, .grid, .cart-list > *, .grid > *, .form-card, .form-card > *, .summary, .variants > * { min-width: 0; }
+.cart-list { grid-template-columns: minmax(0, 1fr); }
+.cart-item-info b, .cart-item-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.input-row { min-width: 0; }
+.input-row .input { flex: 1; }
+.slots { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
+img, svg { max-width: 100%; }
+
+/* Kichik telefonlar */
+@media (max-width: 360px) {
+  .page { padding-left: 12px; padding-right: 12px; }
+  .sticky-cta, .ribbon, .h-scroll, .popular-track { margin-left: -12px; margin-right: -12px; }
+  .h-scroll, .popular-track { padding-left: 12px; padding-right: 12px; }
+  .cart-thumb { width: 52px; height: 52px; }
+  .qty.small button { width: 26px; height: 26px; }
+  .qty.small span { min-width: 20px; }
+  .app-top-title b { font-size: 21px; }
+  .greeting h1 { font-size: 26px; }
+  .hero h2 { font-size: 21px; }
+}
+
+/* Planshet va kompyuter */
+@media (min-width: 600px) {
+  .page, .app-top-row { max-width: 720px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .popular-slide { flex-basis: 42%; }
+  .hero { min-height: 220px; padding: 30px; }
+  .hero h2 { font-size: 30px; }
+  .hero-text { max-width: 52%; }
+  .sheet { max-width: 640px; border-radius: 28px 28px 0 0; }
+  .bottom-nav .nav-wrap { max-width: 560px; }
+  .ribbon { margin-left: -16px; margin-right: -16px; }
+}
+@media (min-width: 900px) {
+  .page, .app-top-row { max-width: 960px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .popular-slide { flex-basis: 30%; }
+  .app-top { border-radius: 0 0 36px 36px; }
+}
+.nav-ball, .nav-shape { pointer-events: none; }

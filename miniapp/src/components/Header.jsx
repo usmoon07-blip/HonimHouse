@@ -8,7 +8,7 @@ export default function Header() {
       <div className="app-top-bg" aria-hidden />
       <div className="app-top-row">
         <button type="button" className="app-top-logo" onClick={() => setTab('home')} aria-label={t('nav_home')}>
-          <img src="/logo.png" alt="" />
+          <img src="/logo.svg" alt="" />
         </button>
         <div className="app-top-title">
           <b className="brand-font">{config?.shop?.name || 'Honim House'}</b>
@@ -43,7 +43,7 @@ export function Ribbon() {
             {items.map((_, i) => (
               // eslint-disable-next-line react/no-array-index-key
               <span className="ribbon-item" key={i}>
-                <img src="/logo.png" alt="" />
+                <img src="/logo.svg" alt="" />
                 <b>{t('madeWithLove')}</b>
               </span>
             ))}

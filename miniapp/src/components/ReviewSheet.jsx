@@ -50,7 +50,7 @@ export default function ReviewSheet() {
       <div className="sheet-pad">
         {general && (
           <div className="review-product">
-            <span className="cart-thumb"><img src="/logo.png" alt="" style={{ width: '100%', height: '100%' }} /></span>
+            <span className="cart-thumb"><img src="/logo.svg" alt="" style={{ width: '100%', height: '100%' }} /></span>
             <b>Honim House</b>
           </div>
         )}

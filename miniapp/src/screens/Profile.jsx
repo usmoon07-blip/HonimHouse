@@ -123,7 +123,7 @@ export default function Profile() {
         <h3>{t('contacts')}</h3>
         <div className="author-card">
           <div className="author-head">
-            <img src="/logo.png" alt="" className="author-logo" />
+            <img src="/logo.svg" alt="" className="author-logo" />
             <div>
               <b className="brand-font">{shop.name || 'Honim House'}</b>
               <small>{(shop.slogan || "Uy ta'mi, mehr bilan!").toUpperCase()}</small>

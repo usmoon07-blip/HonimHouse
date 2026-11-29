@@ -25,7 +25,7 @@ export default function Login({ onSuccess }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <span className="brand-logo big"><img src="/logo.png" alt="Honim House" /></span>
+        <span className="brand-logo big"><img src="/logo.svg" alt="Honim House" /></span>
         <h1>Honim House</h1>
         <p className="muted">Admin Panelga kirish</p>
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoFocus />

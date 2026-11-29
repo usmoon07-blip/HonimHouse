@@ -22,7 +22,7 @@ function Splash({ children }) {
   return (
     <div className="splash">
       <div className="pattern-band" aria-hidden />
-      <img src="/logo.png" alt="Honim House" className="splash-logo" />
+      <img src="/logo.svg" alt="Honim House" className="splash-logo" />
       {children || <span className="loader" />}
     </div>
   );

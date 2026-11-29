@@ -97,7 +97,7 @@ export default function App() {
     setAuthed(false);
   };
 
-  const logo = <span className="brand-logo"><img src="/logo.png" alt="Honim House" /></span>;
+  const logo = <span className="brand-logo"><img src="/logo.svg" alt="Honim House" /></span>;
 
   return (
     <div className="layout">
