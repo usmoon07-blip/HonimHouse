@@ -16,12 +16,12 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio",
-    "go": "node scripts/launch.js"
+    "go": "node scripts/launch.js",
+    "build:server": "npm install --include=dev && npm --prefix miniapp install --include=dev && npm --prefix admin install --include=dev && npm --prefix miniapp run build && npm --prefix admin run build",
+    "start:server": "prisma migrate deploy && node src/index.js"
   },
   "dependencies": {
-    "@ngrok/ngrok": "^1.8.1",
     "@prisma/client": "6.19.3",
-    "cloudflared": "^0.7.3",
     "cors": "^2.8.5",
     "dotenv": "16.6.1",
     "express": "^5.1.0",
@@ -36,5 +36,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@ngrok/ngrok": "^1.8.1",
+    "cloudflared": "^0.7.3"
   }
 }

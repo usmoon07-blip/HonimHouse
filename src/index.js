@@ -1,5 +1,9 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
+const { webhookCallback } = require('grammy');
 const config = require('./config/default');
 const { connectDatabase, disconnectDatabase } = require('./database/connection');
 const { bot } = require('./core/bot');
@@ -16,13 +20,24 @@ for (const level of ['log', 'warn', 'error']) {
   console[level] = (...args) => original(...args.map((a) => (a instanceof Error ? redact(a.stack || a.message) : redact(a))));
 }
 
+const sha256 = (v) => crypto.createHash('sha256').update(v).digest('hex');
+const useWebhook = Boolean(bot && config.publicUrl.startsWith('https://'));
+const webhookPath = bot ? `/telegram/${sha256(config.bot.token).slice(0, 32)}` : null;
+const webhookSecret = bot ? sha256(`${config.bot.token}:webhook`).slice(0, 48) : null;
+
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(cors());
+
+// Telegram webhook (serverda) — boshqa yo'llardan oldin
+if (useWebhook) {
+  app.post(webhookPath, express.json(), webhookCallback(bot, 'express', { secretToken: webhookSecret }));
+}
+
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, bot: Boolean(bot), owner: Boolean(config.bot.ownerId) }));
+app.get('/api/health', (req, res) => res.json({ ok: true, bot: Boolean(bot), owner: Boolean(config.bot.ownerId), mode: useWebhook ? 'webhook' : 'polling' }));
 app.use('/api/admin', adminRoutes);
 app.use('/api', clientRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: "Bunday yo'l topilmadi" }));
@@ -43,6 +58,27 @@ const sendUpload = async (req, res, next) => {
 };
 app.get('/uploads/:id', sendUpload);
 
+// Qurilgan Admin Panel (/admin) va Mini App (/) — serverda bitta manzildan beriladi
+const noCache = (res, filePath) => {
+  if (/sw\.js$|manifest\.webmanifest$|index\.html$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
+  else if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  if (filePath.endsWith('.webmanifest')) res.setHeader('Content-Type', 'application/manifest+json');
+};
+if (fs.existsSync(path.join(config.adminDist, 'index.html'))) {
+  app.use('/admin', express.static(config.adminDist, { index: false, setHeaders: noCache }));
+  app.get(/^\/admin(\/.*)?$/, (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(config.adminDist, 'index.html'));
+  });
+}
+if (fs.existsSync(path.join(config.miniappDist, 'index.html'))) {
+  app.use(express.static(config.miniappDist, { index: false, setHeaders: noCache }));
+  app.get(/^\/(?!api\/|uploads\/|telegram\/).*/, (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(config.miniappDist, 'index.html'));
+  });
+}
+
 app.use((req, res) => res.status(404).json({ message: 'Topilmadi' }));
 
 // eslint-disable-next-line no-unused-vars
@@ -61,15 +97,34 @@ async function startBot() {
   try {
     await bot.init();
     await setupBotUi(bot);
-    await bot.api.deleteWebhook({ drop_pending_updates: true });
-    bot.start({
-      drop_pending_updates: true,
-      allowed_updates: ALLOWED_UPDATES,
-      onStart: (info) => console.log(`Bot ishga tushdi: @${info.username}`),
-    }).catch((err) => console.error("Bot to'xtadi:", err.message));
+    if (useWebhook) {
+      await bot.api.setWebhook(`${config.publicUrl}${webhookPath}`, {
+        secret_token: webhookSecret,
+        drop_pending_updates: true,
+        allowed_updates: ALLOWED_UPDATES,
+      });
+      console.log(`Bot webhook rejimida ishlayapti: @${bot.botInfo.username}`);
+    } else {
+      await bot.api.deleteWebhook({ drop_pending_updates: true });
+      bot.start({
+        drop_pending_updates: true,
+        allowed_updates: ALLOWED_UPDATES,
+        onStart: (info) => console.log(`Bot ishga tushdi (polling): @${info.username}`),
+      }).catch((err) => console.error("Bot to'xtadi:", err.message));
+    }
   } catch (err) {
     console.error("Botni ishga tushirib bo'lmadi. BOT_TOKEN va internetni tekshiring:", err.message);
   }
+}
+
+/* Uyg'oq tutish: bepul Render 15 daqiqa so'rov bo'lmasa uxlaydi. Server o'z ommaviy manziliga
+   har 10 daqiqada so'rov yuboradi. /api/health bazaga murojaat qilmaydi. */
+function keepAwake() {
+  if (!process.env.RENDER || !config.publicUrl.startsWith('https://')) return;
+  const url = `${config.publicUrl}/api/health?keepalive=1`;
+  const ping = () => fetch(url, { signal: AbortSignal.timeout(30000) }).catch((err) => console.warn('Keep-alive:', err.message));
+  setInterval(ping, 10 * 60 * 1000).unref();
+  console.log('Keep-alive yoqildi (har 10 daqiqada).');
 }
 
 async function main() {
@@ -77,11 +132,12 @@ async function main() {
   await Product.seedIfEmpty();
   const server = app.listen(config.port, () => console.log(`API ishga tushdi: http://localhost:${config.port}`));
   await startBot();
+  keepAwake();
 
   const shutdown = async () => {
     console.log("\nTo'xtatilmoqda...");
     server.close();
-    if (bot && bot.isRunning()) await bot.stop();
+    if (bot && !useWebhook && bot.isRunning()) await bot.stop();
     await disconnectDatabase();
     process.exit(0);
   };

@@ -3,15 +3,22 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
 const clean = (v) => String(v || '').trim();
 
+const publicUrl = clean(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL).replace(/\/+$/, '');
+
 const config = {
   port: Number(process.env.PORT) || 4000,
+  /** Serverning ommaviy manzili (Render o'zi RENDER_EXTERNAL_URL beradi). Bo'lsa — webhook, bo'lmasa — polling */
+  publicUrl,
+  miniappDist: path.resolve(__dirname, '../../miniapp/dist'),
+  adminDist: path.resolve(__dirname, '../../admin/dist'),
   databaseUrl: clean(process.env.DATABASE_URL),
 
   bot: {
     token: clean(process.env.BOT_TOKEN),
     /** Bot egasi (Telegram user ID): yangi buyurtmalar, cheklar va savollar shu odamga keladi */
     ownerId: clean(process.env.OWNER_ID) || '8823567005',
-    webAppUrl: clean(process.env.WEBAPP_URL).replace(/\/+$/, ''),
+    /** Mini App manzili: WEBAPP_URL yoki serverning o'z manzili (Mini App shu serverda turadi) */
+    webAppUrl: (clean(process.env.WEBAPP_URL) || publicUrl).replace(/\/+$/, ''),
   },
 
   admin: {

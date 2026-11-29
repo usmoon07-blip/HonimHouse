@@ -1,0 +1,31 @@
+# Render Blueprint: Backend + Bot (webhook) + Mini App + Admin Panel — bitta xizmat, bitta manzil
+#   Mini App:    https://<nom>.onrender.com/
+#   Admin Panel: https://<nom>.onrender.com/admin
+services:
+  - type: web
+    name: honim-house
+    runtime: node
+    plan: free
+    region: ohio
+    branch: claude/awesome-pascal-59fz4y
+    buildCommand: npm run build:server
+    startCommand: npm run start:server
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_ID
+        value: "8823567005"
+      - key: SHOP_NAME
+        value: Honim House
+      - key: SHOP_TELEGRAM
+        value: xonim_house
