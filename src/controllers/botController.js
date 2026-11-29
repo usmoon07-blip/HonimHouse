@@ -9,7 +9,7 @@ const { money, escapeHtml } = require('../utils/format');
 const { t, normalizeLang } = require('../utils/i18n');
 const { variantLabel, formatDelivery } = require('../utils/menu');
 
-const LANG_BUTTONS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']];
+const LANG_BUTTONS = [['uz', "🇺🇿 O'zbekcha"], ['ru', '🇷🇺 Русский'], ['en', '🇬🇧 English']];
 
 const langOf = (user, from) => user?.language || normalizeLang(from?.language_code);
 const isOwner = (id) => Boolean(config.bot.ownerId) && String(id) === config.bot.ownerId;
@@ -72,38 +72,38 @@ async function setUserMenuButton(chatId, lang) {
 /** /start: uch tildagi kutib olish matni (bitta xabarda) va til tanlash */
 function welcomeText(name) {
   const n = escapeHtml(name);
-  const shop = escapeHtml(config.shop.name);
+  const h = config.leadHours;
   return [
-    `<b>Assalomu alaykum, ${n}!</b>`,
+    `🇺🇿 <b>Assalomu alaykum, ${n}!</b> 👋`,
     '',
-    `<b>${shop}</b>ga xush kelibsiz! Honim buyurtma qilish uchun quyidagi «Open» tugmasini bosing.`,
+    `<b>Honim House</b>ga xush kelibsiz! 🥟 Mehr bilan tayyorlangan uy honimini buyurtma qilish uchun quyidagi «Open» tugmasini bosing.`,
     '',
-    `Honimlarimiz buyurtma asosida tayyorlanadi — kamida ${config.leadHours} soat oldin buyurtma bering.`,
+    `⏰ Honimlarimiz buyurtma asosida tayyorlanadi — kamida ${h} soat oldin buyurtma bering.`,
     '',
-    "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz.",
-    '',
-    '',
-    `<b>Здравствуйте, ${n}!</b>`,
-    '',
-    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать ханум, нажмите кнопку «Open» ниже.`,
-    '',
-    `Наши ханумы готовятся под заказ — пожалуйста, заказывайте минимум за ${config.leadHours} часа.`,
-    '',
-    'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим.',
+    "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz. 💬",
     '',
     '',
-    `<b>Hello, ${n}!</b>`,
+    `🇷🇺 <b>Здравствуйте, ${n}!</b> 👋`,
     '',
-    `Welcome to <b>${shop}</b>! To order khanum, tap the «Open» button below.`,
+    'Добро пожаловать в <b>Honim House</b>! 🥟 Чтобы заказать домашний ханум, приготовленный с любовью, нажмите кнопку «Open» ниже.',
     '',
-    `Our khanum is made to order — please order at least ${config.leadHours} hours ahead.`,
+    `⏰ Наши ханумы готовятся под заказ — пожалуйста, заказывайте минимум за ${h} часа.`,
     '',
-    "If you have any questions, write them here — we'll be sure to reply.",
+    'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим. 💬',
     '',
     '',
-    `<i>${shop} — uy ta'mi, mehr bilan!</i>`,
+    `🇬🇧 <b>Hello, ${n}!</b> 👋`,
     '',
-    '<b>Tilni tanlang / Выберите язык / Choose language</b>',
+    'Welcome to <b>Honim House</b>! 🥟 To order homemade khanum, made with love, tap the «Open» button below.',
+    '',
+    `⏰ Our khanum is made to order — please order at least ${h} hours ahead.`,
+    '',
+    "If you have any questions, write them here — we'll be sure to reply. 💬",
+    '',
+    '',
+    "💜 <i>Honim House — uy ta'mi, mehr bilan!</i> 🏡",
+    '',
+    '🌐 <b>Tilni tanlang / Выберите язык / Choose language</b> 👇',
   ].join('\n');
 }
 
