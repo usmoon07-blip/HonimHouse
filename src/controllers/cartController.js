@@ -7,7 +7,7 @@ const Story = require('../models/Story');
 const User = require('../models/User');
 const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
-const { notifyOrderCreated, notifyReceiptReceived, setUserMenuButton } = require('./botController');
+const { notifyOrderCreated, notifyReceiptReceived, notifyReview, setUserMenuButton } = require('./botController');
 const { t, LANGS } = require('../utils/i18n');
 const { VARIANTS, variantPrice, variantPieces, tashkentMinutes, toMinutes } = require('../utils/menu');
 
@@ -31,7 +31,7 @@ const schemas = {
     paymentMethod: z.enum(['cash', 'card']).optional().default('cash'),
   }),
   review: z.object({
-    productId: z.number().int().positive(),
+    productId: z.number().int().positive().optional().nullable(),
     rating: z.number().int().min(1).max(5),
     text: z.string().trim().min(3, 'err.reviewShort').max(1000, 'err.reviewLong'),
   }),
@@ -179,9 +179,16 @@ const cartController = {
 
   async addReview(req, res) {
     const { productId, rating, text } = req.body;
-    const delivered = await Order.deliveredProductIds(req.user.id);
-    if (!delivered.includes(productId)) return res.status(403).json({ message: t(req.lang, 'err.reviewNotDelivered') });
-    await Review.upsert(req.user.id, productId, { rating, text });
+    let product = null;
+    if (productId) {
+      const delivered = await Order.deliveredProductIds(req.user.id);
+      if (!delivered.includes(productId)) return res.status(403).json({ message: t(req.lang, 'err.reviewNotDelivered') });
+      await Review.upsert(req.user.id, productId, { rating, text });
+      product = await Product.findById(productId);
+    } else {
+      await Review.saveGeneral(req.user.id, { rating, text });
+    }
+    await notifyReview(req.user, { rating, text, product }).catch((e) => console.error('Fikr xabari yuborilmadi:', e.message));
     return res.status(201).json({ ok: true });
   },
 };

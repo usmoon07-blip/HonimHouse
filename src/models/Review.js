@@ -10,6 +10,7 @@ const toPublic = (r) => ({
   productNameRu: r.product?.nameRu,
   productNameEn: r.product?.nameEn,
   author: r.user?.name || 'Mijoz',
+  general: !r.product,
 });
 
 const Review = {
@@ -35,6 +36,13 @@ const Review = {
     });
   },
 
+  /** Umumiy fikr (taomga bog'lanmagan): har mijozda bitta, qayta yozsa yangilanadi */
+  async saveGeneral(userId, { rating, text }) {
+    const existing = await prisma.review.findFirst({ where: { userId, productId: null } });
+    if (existing) return prisma.review.update({ where: { id: existing.id }, data: { rating, text, isVisible: true } });
+    return prisma.review.create({ data: { userId, productId: null, rating, text } });
+  },
+
   listAll() {
     return prisma.review.findMany({
       include: { user: { select: { name: true, username: true, phone: true } }, product: { select: { name: true } } },
@@ -52,7 +60,7 @@ const Review = {
   },
 
   ratings() {
-    return prisma.review.groupBy({ by: ['productId'], where: { isVisible: true }, _avg: { rating: true }, _count: { _all: true } });
+    return prisma.review.groupBy({ by: ['productId'], where: { isVisible: true, productId: { not: null } }, _avg: { rating: true }, _count: { _all: true } });
   },
 
   count() {

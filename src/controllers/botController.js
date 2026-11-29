@@ -356,6 +356,20 @@ async function notifyReceiptReceived(order, imageBuffer) {
   }
 }
 
+/** Yangi fikr — egasiga xabar */
+async function notifyReview(user, { rating, text, product }) {
+  const stars = '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
+  await toOwner([
+    `<b>Yangi fikr</b> ${stars}`,
+    `Kimdan: ${escapeHtml(user.name)}${user.username ? ` (@${escapeHtml(user.username)})` : ''}`,
+    `Mavzu: ${product ? escapeHtml(product.name) : 'Honim House haqida umumiy fikr'}`,
+    '',
+    escapeHtml(text),
+    '',
+    "<i>Fikrni Admin Panel → Izohlar bo'limida yashirish mumkin.</i>",
+  ].join('\n'));
+}
+
 /** Holat o'zgarganda mijozga xabar */
 async function notifyOrderStatus(order) {
   if (!bot || !order.user?.telegramId) return;
@@ -365,5 +379,5 @@ async function notifyOrderStatus(order) {
 }
 
 module.exports = {
-  botController, notifyOrderCreated, notifyOrderStatus, notifyReceiptReceived, changeOrderStatus, setUserMenuButton,
+  botController, notifyOrderCreated, notifyOrderStatus, notifyReceiptReceived, notifyReview, changeOrderStatus, setUserMenuButton,
 };

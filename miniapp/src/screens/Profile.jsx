@@ -73,7 +73,7 @@ function OrderCard({ order }) {
 }
 
 export default function Profile() {
-  const { me, orders, config, setTab, t, lang, setLang } = useStore();
+  const { me, orders, config, setTab, openReview, t, lang, setLang } = useStore();
   const tu = tgUser();
   const name = me.user?.name || [tu?.first_name, tu?.last_name].filter(Boolean).join(' ') || t('guest');
   const username = me.user?.username || tu?.username;
@@ -101,6 +101,13 @@ export default function Profile() {
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('catalog')}>{t('firstOrder')}</button>
           </div>
         )}
+      </section>
+
+      <section className="block">
+        <button type="button" className="feedback-cta" onClick={() => openReview('general')}>
+          <img src="/medallion.png" alt="" />
+          <span><b>{t('leaveFeedback')}</b><small>{t('feedbackCta')}</small></span>
+        </button>
       </section>
 
       <section className="block">

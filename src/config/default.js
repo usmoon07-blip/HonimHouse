@@ -34,10 +34,10 @@ const config = {
 
   shop: {
     name: process.env.SHOP_NAME || 'Honim House',
-    phone: clean(process.env.SHOP_PHONE),
+    phone: clean(process.env.SHOP_PHONE) || '+998946054424',
     telegram: (clean(process.env.SHOP_TELEGRAM) || 'xonim_house').replace(/^@/, ''),
     slogan: process.env.SHOP_SLOGAN || "Uy ta'mi, mehr bilan!",
-    instagram: clean(process.env.SHOP_INSTAGRAM).replace(/^@/, ''),
+    instagram: (clean(process.env.SHOP_INSTAGRAM) || 'honim_house').replace(/^@/, ''),
     address: clean(process.env.SHOP_ADDRESS),
     cardNumber: clean(process.env.CARD_NUMBER),
     cardHolder: clean(process.env.CARD_HOLDER),

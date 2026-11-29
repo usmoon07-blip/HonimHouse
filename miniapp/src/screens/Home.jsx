@@ -16,7 +16,7 @@ function greetKey() {
 }
 
 export default function Home() {
-  const { catalog, me, setTab, setFilter, t, loc } = useStore();
+  const { catalog, me, setTab, setFilter, openReview, t, loc } = useStore();
   const name = (me.user?.name || tgUser()?.first_name || t('guest')).split(' ')[0];
   const { products, reviews } = catalog;
   const categories = [...new Set(products.map((p) => p.category))];
@@ -82,12 +82,17 @@ export default function Home() {
         <div><b>4.9</b><span>{t('statRating')}</span></div>
       </section>
 
-      {reviews.length > 0 && (
-        <section className="block">
-          <div className="section-row"><h3>{t('reviews')}</h3></div>
-          {reviews.slice(0, 3).map((r) => <ReviewItem key={r.id} review={r} showProduct />)}
-        </section>
-      )}
+      <section className="block">
+        <div className="section-row">
+          <h3>{t('reviews')}</h3>
+          <button type="button" className="link-btn" onClick={() => openReview('general')}>{t('leaveFeedback')}</button>
+        </div>
+        {reviews.slice(0, 3).map((r) => <ReviewItem key={r.id} review={r} showProduct />)}
+        <button type="button" className="feedback-cta" onClick={() => openReview('general')}>
+          <img src="/medallion.png" alt="" />
+          <span><b>{t('leaveFeedback')}</b><small>{t('feedbackCta')}</small></span>
+        </button>
+      </section>
     </div>
   );
 }

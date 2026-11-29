@@ -39,7 +39,7 @@ export default function Reviews() {
       <div className="page-head">
         <div>
           <h1>Izohlar</h1>
-          <p className="muted">Taom yetkazilgan mijozlar qoldirgan izohlar. Keraksizini yashirishingiz mumkin.</p>
+          <p className="muted">Mijozlar qoldirgan fikrlar: taom haqida (yetkazilgandan keyin) va Honim House haqida umumiy. Keraksizini yashirishingiz mumkin.</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ export default function Reviews() {
                   <b>{r.user?.name || '—'}</b>
                   <small>{r.user?.username ? `@${r.user.username}` : r.user?.phone || ''}</small>
                 </td>
-                <td>{r.product?.name}</td>
+                <td>{r.product?.name || <span className="tag">Umumiy fikr</span>}</td>
                 <td className="nowrap stars-cell">
                   {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={14} fill={n <= r.rating ? 'currentColor' : 'none'} />)}
                 </td>

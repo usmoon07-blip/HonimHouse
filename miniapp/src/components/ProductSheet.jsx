@@ -10,7 +10,8 @@ import { defaultVariant, variantsOf } from '../lib/menu.js';
 
 export function ReviewItem({ review, showProduct = false }) {
   const { loc, lang } = useStore();
-  const productName = loc({ name: review.productName, nameRu: review.productNameRu, nameEn: review.productNameEn }, 'name');
+  const { t } = useStore();
+  const productName = review.general ? t('generalFeedback') : loc({ name: review.productName, nameRu: review.productNameRu, nameEn: review.productNameEn }, 'name');
   return (
     <div className="review">
       <div className="review-head">

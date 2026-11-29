@@ -89,13 +89,13 @@ model Order {
   @@index([createdAt])
 }
 
-/// Yetkazilgan buyurtmadagi taom haqida mijoz izohi
+/// Mijoz fikri: taom haqida (yetkazilgandan keyin) yoki umumiy (productId bo'sh)
 model Review {
   id        Int      @id @default(autoincrement())
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  productId Int
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
   rating    Int      @default(5)
   text      String
   isVisible Boolean  @default(true)

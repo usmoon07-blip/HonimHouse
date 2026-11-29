@@ -8,20 +8,21 @@ import { haptic } from '../lib/telegram.js';
 
 export default function ReviewSheet() {
   const { reviewProductId, openReview, me, productMap, refreshMe, refreshCatalog, toast, t, loc } = useStore();
-  const existing = me.reviews.find((r) => r.productId === reviewProductId);
+  const general = reviewProductId === 'general';
+  const existing = me.reviews.find((r) => (general ? r.productId == null : r.productId === reviewProductId));
   const [rating, setRating] = useState(existing?.rating || 5);
   const [text, setText] = useState(existing?.text || '');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const sheetRef = useRef(null);
-  const product = productMap.get(reviewProductId);
+  const product = general ? null : productMap.get(reviewProductId);
 
   const submit = async () => {
     if (text.trim().length < 3) return setError(t('writeOpinion'));
     setSending(true);
     setError('');
     try {
-      await api.addReview({ productId: reviewProductId, rating, text: text.trim() });
+      await api.addReview({ productId: general ? null : reviewProductId, rating, text: text.trim() });
       haptic.success();
       await Promise.all([refreshMe(), refreshCatalog()]);
       toast(t('reviewThanks'));
@@ -39,7 +40,7 @@ export default function ReviewSheet() {
     <BottomSheet
       ref={sheetRef}
       onClose={() => openReview(null)}
-      title={t('reviewTitle')}
+      title={general ? t('feedbackTitle') : t('reviewTitle')}
       footer={() => (
         <button type="button" className="btn btn-primary btn-block" disabled={sending} onClick={submit}>
           {sending ? t('sending') : t('sendReview')}
@@ -47,6 +48,12 @@ export default function ReviewSheet() {
       )}
     >
       <div className="sheet-pad">
+        {general && (
+          <div className="review-product">
+            <span className="cart-thumb"><img src="/logo.png" alt="" style={{ width: '100%', height: '100%' }} /></span>
+            <b>Honim House</b>
+          </div>
+        )}
         {product && (
           <div className="review-product">
             <span className="cart-thumb"><Img src={product.imageUrl} alt="" /></span>
@@ -59,7 +66,7 @@ export default function ReviewSheet() {
         </div>
         <label className="field">
           <span>{t('yourOpinion')}</span>
-          <textarea rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('opinionPh')} />
+          <textarea rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={general ? t('feedbackPh') : t('opinionPh')} />
         </label>
         {error && <div className="form-error">{error}</div>}
       </div>
