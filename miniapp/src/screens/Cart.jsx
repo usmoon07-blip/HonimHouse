@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import Img from '../components/Img.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
+import MapPicker from '../components/MapPicker.jsx';
 import { PageTitle } from '../components/Header.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { api } from '../lib/api.js';
@@ -24,6 +25,8 @@ export default function Cart() {
   const [phone, setPhone] = useState(me.user?.phone || '');
   const [address, setAddress] = useState('');
   const [coords, setCoords] = useState(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [pickedLabel, setPickedLabel] = useState('');
   const [comment, setComment] = useState('');
   const [method, setMethod] = useState('cash');
   const [addr, setAddr] = useState({ entrance: '', floor: '', apartment: '', doorCode: '' });
@@ -57,6 +60,7 @@ export default function Cart() {
     setError('');
     try {
       setCoords(await getLocation());
+      setPickedLabel('');
       haptic.success();
     } catch {
       setError(t('locationDenied'));
@@ -223,10 +227,29 @@ export default function Cart() {
             />
           ))}
         </div>
-        <button type="button" className={`btn btn-outline btn-block ${coords ? 'ok' : ''}`} onClick={detectLocation} disabled={locating}>
-          {locating ? t('locating') : coords ? t('locationOk') : t('myLocation')}
-        </button>
-        {!coords && <small className="field-note">{t('locationHint')}</small>}
+        <div className="loc-actions">
+          <button type="button" className={`btn btn-outline ${coords && !pickedLabel ? 'ok' : ''}`} onClick={detectLocation} disabled={locating}>
+            📍 {locating ? t('locating') : t('myLocationShort')}
+          </button>
+          <button type="button" className={`btn btn-outline ${pickedLabel ? 'ok' : ''}`} onClick={() => setMapOpen(true)}>
+            🗺 {t('pickOnMap')}
+          </button>
+        </div>
+        {coords ? (
+          <p className="loc-picked">✅ {pickedLabel ? `${t('locationPicked')}: ${pickedLabel}` : t('locationOk')}</p>
+        ) : <small className="field-note">{t('locationHint')}</small>}
+        {mapOpen && (
+          <MapPicker
+            initial={coords}
+            onClose={() => setMapOpen(false)}
+            onPick={(p) => {
+              setCoords({ latitude: p.latitude, longitude: p.longitude });
+              setPickedLabel(p.label || t('mapPointChosen'));
+              if (p.label && !address.trim()) setAddress(p.label);
+              setMapOpen(false);
+            }}
+          />
+        )}
         <input className="input" placeholder={t('comment')} value={comment} onChange={(e) => setComment(e.target.value)} />
       </section>
 
