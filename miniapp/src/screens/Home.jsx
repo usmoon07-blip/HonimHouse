@@ -37,7 +37,19 @@ export default function Home() {
       <StoriesRow />
       <Ribbon />
 
-      <section className="hero" onClick={() => openCategory('all')}>
+      {products.length > 0 && (
+        <section className="block">
+          <div className="section-row">
+            <h3>{t('popular')}</h3>
+            <button type="button" className="link-btn" onClick={() => openCategory('all')}>{t('all')}</button>
+          </div>
+          {products.length > 2 ? <PopularCarousel products={products.slice(0, 8)} /> : (
+            <div className="grid">{products.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          )}
+        </section>
+      )}
+
+      <section className="hero home-cta" onClick={() => openCategory('all')}>
         <div className="hero-ornament" aria-hidden />
         <div className="hero-text">
           <span className="chip-light">{t('heroTag')}</span>
@@ -64,17 +76,6 @@ export default function Home() {
         </div>
       )}
 
-      {products.length > 0 && (
-        <section className="block">
-          <div className="section-row">
-            <h3>{t('popular')}</h3>
-            <button type="button" className="link-btn" onClick={() => openCategory('all')}>{t('all')}</button>
-          </div>
-          {products.length > 2 ? <PopularCarousel products={products.slice(0, 8)} /> : (
-            <div className="grid">{products.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-          )}
-        </section>
-      )}
 
       <section className="stats-strip">
         <div><b>{products.length}</b><span>{t('statKinds')}</span></div>
