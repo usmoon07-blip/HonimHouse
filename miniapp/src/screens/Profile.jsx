@@ -5,6 +5,7 @@ import { useStore } from '../store/StoreContext.jsx';
 import { LANGS } from '../lib/i18n.js';
 import { dateTime, initials } from '../lib/format.js';
 import { haptic, isTelegram, openLink, tgUser } from '../lib/telegram.js';
+import { formatDelivery, variantPrice } from '../lib/menu.js';
 
 const STATUS_TONE = { KUTILMOQDA: 'amber', TAYYORLANMOQDA: 'blue', YOLDA: 'blue', YETKAZILDI: 'green', BEKOR_QILINDI: 'red' };
 
@@ -14,7 +15,9 @@ function OrderCard({ order }) {
   const items = Array.isArray(order.items) ? order.items : [];
 
   const reorder = () => {
-    const next = items.filter((i) => i.productId && productMap.has(i.productId)).map((i) => ({ productId: i.productId, quantity: i.quantity }));
+    const next = items
+      .filter((i) => i.productId && variantPrice(productMap.get(i.productId), i.variant || 'box'))
+      .map((i) => ({ productId: i.productId, variant: i.variant || 'box', quantity: i.quantity }));
     if (!next.length) return toast(t('unavailable'), 'warn');
     haptic.medium();
     setCart(next);
@@ -47,7 +50,7 @@ function OrderCard({ order }) {
             return (
               // eslint-disable-next-line react/no-array-index-key
               <div key={idx} className="order-line">
-                <span>{(p && loc(p, 'name')) || i.name} × {i.quantity}</span>
+                <span>{(p && loc(p, 'name')) || i.name}{i.variant ? ` · ${t(`v_${i.variant}`)}` : ''} × {i.quantity}</span>
                 <b>{money(i.price * i.quantity)}</b>
                 {order.status === 'YETKAZILDI' && p && (
                   <button type="button" className="mini-link" onClick={() => openReview(p.id)}>
@@ -58,6 +61,7 @@ function OrderCard({ order }) {
             );
           })}
           <div className="order-line total"><span>{t('total')}</span><b>{money(order.total)}</b></div>
+          {order.deliveryAt && <p className="order-addr">{t('deliveryTime')}: {formatDelivery(order.deliveryAt, lang)}</p>}
           {order.location && <p className="order-addr">{order.location.split(' | ')[0]}</p>}
         </div>
       )}
@@ -115,7 +119,7 @@ export default function Profile() {
             <img src="/logo.png" alt="" className="author-logo" />
             <div>
               <b className="brand-font">{shop.name || 'Honim House'}</b>
-              <small>MILLIY TAOMLAR</small>
+              <small>{(shop.slogan || "Uy ta'mi, mehr bilan!").toUpperCase()}</small>
             </div>
           </div>
           <div className="contact-list">

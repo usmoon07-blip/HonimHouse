@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import Img from '../components/Img.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
@@ -6,10 +6,15 @@ import { PageTitle } from '../components/Header.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { api } from '../lib/api.js';
 import { closeApp, getLocation, haptic, isTelegram, requestContact, tgUser } from '../lib/telegram.js';
+import { deliveryDays, formatDelivery } from '../lib/menu.js';
 
 export default function Cart() {
-  const { cartItems, cartTotal, setQty, clearCart, config, me, refreshMe, setTab, toast, t, loc, money } = useStore();
-  const extraPrice = config?.extra?.price || 5000;
+  const { cartItems, cartTotal, setQty, clearCart, config, me, refreshMe, setTab, toast, t, lang, loc, money } = useStore();
+  const extra = config?.extra || null;
+  const extraPrice = extra?.price || 0;
+  const days = useMemo(() => deliveryDays(config || {}), [config]);
+  const [dayIdx, setDayIdx] = useState(0);
+  const [slot, setSlot] = useState('');
   const cardEnabled = Boolean(config?.payment?.cardEnabled);
   const tu = tgUser();
 
@@ -30,7 +35,11 @@ export default function Cart() {
     if (me.user?.phone) setPhone((p) => p || me.user.phone);
   }, [me.user]);
 
-  const grandTotal = cartTotal + (addExtra ? extraPrice : 0);
+  const grandTotal = cartTotal + (addExtra && extra ? extraPrice : 0);
+  const day = days[Math.min(dayIdx, Math.max(days.length - 1, 0))];
+  useEffect(() => {
+    if (day && !day.slots.some((s) => s.iso === slot)) setSlot(day.slots[0]?.iso || '');
+  }, [day, slot]);
 
   const sharePhone = async () => {
     const p = await requestContact();
@@ -60,12 +69,14 @@ export default function Cart() {
     if (name.trim().length < 2) return setError(t('errName'));
     if (phone.replace(/\D/g, '').length < 9) return setError(t('errPhone'));
     if (location.length < 3) return setError(t('errLocation'));
+    if (!slot) return setError(t('errDelivery'));
 
     setSending(true);
     try {
       const order = await api.createOrder({
-        items: cartItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        addExtra,
+        items: cartItems.map((i) => ({ productId: i.productId, variant: i.variant, quantity: i.quantity })),
+        addExtra: Boolean(addExtra && extra),
+        deliveryAt: slot,
         customerName: name.trim(),
         phone: phone.trim(),
         location,
@@ -123,31 +134,58 @@ export default function Cart() {
       <PageTitle title={t('cartTitle')} />
 
       <div className="cart-list">
-        {cartItems.map(({ product: p, quantity }) => (
-          <div className="cart-item" key={p.id}>
+        {cartItems.map(({ product: p, variant, quantity, price }) => (
+          <div className="cart-item" key={`${p.id}:${variant}`}>
             <span className="cart-thumb"><Img src={p.imageUrl} alt="" /></span>
             <div className="cart-item-info">
               <b>{loc(p, 'name')}</b>
-              <span className="new-price">{money(p.newPrice * quantity)}</span>
+              <small className="variant-line">{t(`v_${variant}`)}{variant !== 'piece' ? ` · ${t('pcs', { n: p.portionSize })}` : ''}</small>
+              <span className="new-price">{money(price * quantity)}</span>
             </div>
             <div className="qty small">
-              <button type="button" onClick={() => setQty(p.id, quantity - 1)} aria-label="-">{quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}</button>
+              <button type="button" onClick={() => setQty(p.id, variant, quantity - 1)} aria-label="-">{quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}</button>
               <span>{quantity}</span>
-              <button type="button" onClick={() => setQty(p.id, quantity + 1)} aria-label="+"><Plus size={14} /></button>
+              <button type="button" onClick={() => setQty(p.id, variant, quantity + 1)} aria-label="+"><Plus size={14} /></button>
             </div>
           </div>
         ))}
       </div>
 
-      <label className="upsell">
-        <img src="/rosette-sun.png" alt="" className="upsell-img" />
-        {/* eslint-disable-next-line react/no-danger */}
-        <span className="upsell-text" dangerouslySetInnerHTML={{ __html: t('extraUpsell', { price: money(extraPrice) }) }} />
-        <span className="switch">
-          <input type="checkbox" checked={addExtra} onChange={(e) => { haptic.select(); setAddExtra(e.target.checked); }} />
-          <span className="slider" />
-        </span>
-      </label>
+      {extra && (
+        <label className="upsell">
+          <img src="/rosette-sun.png" alt="" className="upsell-img" />
+          {/* eslint-disable-next-line react/no-danger */}
+          <span className="upsell-text" dangerouslySetInnerHTML={{ __html: t('extraOffer', { name: extra.name, price: money(extraPrice) }) }} />
+          <span className="switch">
+            <input type="checkbox" checked={addExtra} onChange={(e) => { haptic.select(); setAddExtra(e.target.checked); }} />
+            <span className="slider" />
+          </span>
+        </label>
+      )}
+
+      <section className="form-card">
+        <h3>{t('deliveryTime')}</h3>
+        <p className="made-note">{t('madeToOrder')}</p>
+        {days.length ? (
+          <>
+            <div className="day-chips">
+              {days.map((d, i) => (
+                <button key={d.date} type="button" className={`chip ${day?.date === d.date ? 'on' : ''}`} onClick={() => setDayIdx(i)}>
+                  {t(`day${d.index}`)} <small>{d.date.slice(8, 10)}.{d.date.slice(5, 7)}</small>
+                </button>
+              ))}
+            </div>
+            <div className="slots">
+              {day?.slots.map((s) => (
+                <button key={s.iso} type="button" className={`slot ${slot === s.iso ? 'on' : ''}`} onClick={() => { haptic.select(); setSlot(s.iso); }}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            {slot && <p className="slot-picked">{t('deliveryTime')}: <b>{formatDelivery(slot, lang)}</b></p>}
+          </>
+        ) : <p className="muted small">{t('noSlots')}</p>}
+      </section>
 
       <section className="form-card">
         <h3>{t('delivery')}</h3>
@@ -179,7 +217,7 @@ export default function Cart() {
 
       <section className="summary">
         <div className="row"><span>{t('items')}</span><b>{money(cartTotal)}</b></div>
-        {addExtra && <div className="row"><span>{t('extra')}</span><b>{money(extraPrice)}</b></div>}
+        {addExtra && extra && <div className="row"><span>{extra.name}</span><b>{money(extraPrice)}</b></div>}
         <div className="row"><span>{t('deliveryFee')}</span><b className="green">{t('free')}</b></div>
         <div className="row total"><span>{t('total')}</span><b>{money(grandTotal)}</b></div>
       </section>

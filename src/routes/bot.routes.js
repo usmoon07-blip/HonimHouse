@@ -5,17 +5,20 @@ const { t } = require('../utils/i18n');
 /** Bo'sh chatda («Boshlash» dan oldin) ko'rinadigan kutib olish matni (512 belgigacha) */
 const DESCRIPTION = {
   uz: `${config.shop.name} — milliy taom honimni uyingizgacha yetkazib beramiz.\n\n`
-    + "Issiqqina, bug'da pishgan honim — 40 daqiqada eshigingizgacha.\n"
+    + "Kartoshkali, go'shtli, go'sht-kartoshkali va hasibli honim — 1 donadan laganigacha.\n"
+    + 'Buyurtma asosida tayyorlanadi: kamida 2 soat oldin buyurtma bering.\n'
     + 'Bir necha bosishda buyurtma bering.\n'
     + 'Savollaringizga operator javob beradi.\n\n'
     + "«Boshlash» tugmasini bosing va sevimli honimingizni tanlang.",
   ru: `${config.shop.name} — доставим национальное блюдо ханум к вам домой.\n\n`
-    + 'Горячий ханум на пару — у вашей двери за 40 минут.\n'
+    + 'Картофельный, мясной, мясо-картофельный и с хасыпом — от 1 штуки до ляган.\n'
+    + 'Готовим под заказ: заказывайте минимум за 2 часа.\n'
     + 'Заказ в несколько касаний.\n'
     + 'Оператор ответит на ваши вопросы.\n\n'
     + 'Нажмите «Старт» и выберите свой ханум.',
   en: `${config.shop.name} — we deliver the national dish khanum to your home.\n\n`
-    + 'Hot steamed khanum — at your door in 40 minutes.\n'
+    + 'Potato, meat, meat-and-potato and hasib khanum — from 1 piece to a full platter.\n'
+    + 'Made to order: please order at least 2 hours ahead.\n'
     + 'Order in just a few taps.\n'
     + 'Our operator will answer your questions.\n\n'
     + 'Tap «Start» and choose your khanum.',

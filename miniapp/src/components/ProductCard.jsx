@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import Img from './Img.jsx';
 import { useStore } from '../store/StoreContext.jsx';
+import { defaultVariant, variantPrice } from '../lib/menu.js';
 
 export default function ProductCard({ product, wide = false }) {
-  const { addToCart, openProduct, loc, money } = useStore();
+  const { addToCart, openProduct, loc, money, t } = useStore();
   const [added, setAdded] = useState(false);
   const discount = product.oldPrice > product.newPrice ? Math.round((1 - product.newPrice / product.oldPrice) * 100) : 0;
 
   const quickAdd = (e) => {
     e.stopPropagation();
-    addToCart(product.id);
+    addToCart(product.id, defaultVariant(product));
     setAdded(true);
     setTimeout(() => setAdded(false), 900);
   };
@@ -28,7 +29,10 @@ export default function ProductCard({ product, wide = false }) {
         <div className="card-bottom">
           <div className="prices">
             {discount > 0 && <span className="old-price">{money(product.oldPrice)}</span>}
-            <span className="new-price">{money(product.newPrice)}</span>
+            <span className="new-price">{money(variantPrice(product, defaultVariant(product)))}</span>
+            <span className="price-note">
+              {defaultVariant(product) === 'piece' ? t('v_piece') : t('pcs', { n: product.portionSize })} · {t('perPiece', { price: money(product.newPrice) })}
+            </span>
           </div>
           <button type="button" className={`add-btn ${added ? 'added' : ''}`} onClick={quickAdd} aria-label="+">
             {added ? <Check size={18} strokeWidth={3} /> : <Plus size={18} strokeWidth={3} />}

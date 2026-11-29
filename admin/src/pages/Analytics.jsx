@@ -224,7 +224,7 @@ export default function Analytics() {
             <Tile accent label="Tushum (yetkazilgan)" value={money(s.revenue)} change={s.revenueChange} sub={data.period !== 'all' ? 'oldingi davrga nisbatan' : null} />
             <Tile label="Buyurtmalar" value={fmt(s.orders)} change={s.ordersChange} sub={`${s.delivered} ta yetkazildi`} />
             <Tile label="O'rtacha chek" value={money(s.avgCheck)} change={s.avgCheckChange} />
-            <Tile label="Sotilgan porsiyalar" value={`${fmt(s.portions)} ta`} sub={`${s.extraShare}% buyurtmada qatiq`} />
+            <Tile label="Sotilgan honim" value={`${fmt(s.portions)} dona`} sub={`${s.extraShare}% buyurtmada qo'shimcha`} />
             <Tile label="Yetkazish vaqti" value={s.medianDeliveryMin != null ? `${s.medianDeliveryMin} daqiqa` : '—'} sub="buyurtmadan yetkazilgunicha (mediana)" />
             <Tile label="Jarayonda" value={`${s.active} ta`} sub={`${money(s.activeAmount)} kutilmoqda`} />
             <Tile label="Bekor qilingan" value={`${s.cancelled} ta`} sub={`${s.cancelRate}% buyurtmalar`} invert />
@@ -253,7 +253,7 @@ export default function Analytics() {
           <section className="panel">
             <div className="panel-head">
               <h3>Taomlar reytingi</h3>
-              {top && <small className="muted">Eng ko'p sotilgan: <b>{top.name}</b> — {top.qty} porsiya</small>}
+              {top && <small className="muted">Eng ko'p sotilgan: <b>{top.name}</b> — {top.qty} dona</small>}
             </div>
             <div className="table-wrap flat">
               <table>
@@ -267,7 +267,7 @@ export default function Analytics() {
                       <tr key={c.id} className={c.isActive ? '' : 'dim'}>
                         <td><b>{i + 1}</b></td>
                         <td><b>{c.name}</b><small>{money(c.price)}</small></td>
-                        <td><b className="big-num">{c.qty}</b><small>porsiya</small></td>
+                        <td><b className="big-num">{c.qty}</b><small>dona · {c.portions} porsiya</small></td>
                         <td className="rev-cell">
                           <span>{money(c.revenue)}</span>
                           <span className="inline-bar"><i style={{ width: `${(c.revenue / maxRev) * 100}%` }} /></span>

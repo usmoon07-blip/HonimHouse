@@ -4,6 +4,8 @@ import { api, dateTime, money, STATUSES, STATUS_MAP } from '../api';
 import { isSoundReady, playSignal, unlockSound } from '../sound';
 
 const FILTERS = [{ id: 'ALL', label: 'Hammasi' }, ...STATUSES];
+const VARIANT = { piece: '1 dona', box: 'idishda', tray: 'laganda' };
+const delivery = (d) => (d ? new Date(d).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const POLL_MS = 5000;
 
 function Location({ value }) {
@@ -129,7 +131,7 @@ export default function Orders() {
           <thead>
             <tr>
               <th>#</th>
-              <th>Sana</th>
+              <th>Yetkazish vaqti</th>
               <th>Mijoz</th>
               <th>Telefon</th>
               <th>Nima oldi</th>
@@ -144,7 +146,7 @@ export default function Orders() {
             {orders.map((o) => (
               <tr key={o.id} className={fresh.has(o.id) ? 'fresh' : ''}>
                 <td><b>#{o.id}</b></td>
-                <td className="nowrap">{dateTime(o.createdAt)}</td>
+                <td className="nowrap"><b>{delivery(o.deliveryAt)}</b><small>buyurtma: {dateTime(o.createdAt)}</small></td>
                 <td>
                   <b>{o.customerName}</b>
                   <small>{o.user?.username ? `@${o.user.username}` : ''}</small>
@@ -155,7 +157,7 @@ export default function Orders() {
                   <ul className="items">
                     {(Array.isArray(o.items) ? o.items : []).map((i, idx) => (
                       // eslint-disable-next-line react/no-array-index-key
-                      <li key={idx}>{i.name} <b style={{ display: 'inline' }}>× {i.quantity}</b> <span className="muted">— {money(i.price * i.quantity)}</span></li>
+                      <li key={idx}>{i.name}{i.variant ? <span className="muted"> · {VARIANT[i.variant]}{i.variant !== 'piece' ? ` (${i.pieces} dona)` : ''}</span> : null} <b style={{ display: 'inline' }}>× {i.quantity}</b> <span className="muted">— {money(i.price * i.quantity)}</span></li>
                     ))}
                   </ul>
                 </td>

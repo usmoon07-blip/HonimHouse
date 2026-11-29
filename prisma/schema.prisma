@@ -43,7 +43,14 @@ model Product {
   ingredientsRu String[] @default([])
   ingredientsEn String[] @default([])
   oldPrice      Int?
+  /// 1 dona narxi
   newPrice      Int
+  /// Bir porsiyada nechta dona
+  portionSize   Int      @default(10)
+  /// Bir martalik idishda (1 porsiya) narxi
+  boxPrice      Int?
+  /// Laganda (1 porsiya) narxi
+  trayPrice     Int?
   category      String
   categoryRu    String?
   categoryEn    String?
@@ -66,6 +73,8 @@ model Order {
   phone         String
   location      String
   comment       String?
+  /// Mijoz tanlagan yetkazish vaqti
+  deliveryAt    DateTime?
   /// "cash" — naqd (kuryerga), "card" — kartaga o'tkazma + chek
   paymentMethod String      @default("cash")
   receiptUrl    String?

@@ -75,8 +75,8 @@ export default function Home() {
       )}
 
       <section className="stats-strip">
-        <div><b>10 000+</b><span>{t('statClients')}</span></div>
-        <div><b>40</b><span>{t('statMinutes')}</span></div>
+        <div><b>{products.length}</b><span>{t('statKinds')}</span></div>
+        <div><b>{t('statLeadVal')}</b><span>{t('statLead')}</span></div>
         <div><b>4.9</b><span>{t('statRating')}</span></div>
       </section>
 

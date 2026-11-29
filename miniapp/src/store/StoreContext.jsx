@@ -4,6 +4,7 @@ import { L, detectLang, translate } from '../lib/i18n.js';
 import { money as fmtMoney } from '../lib/format.js';
 import { storage } from '../lib/storage.js';
 import { haptic, isTelegram } from '../lib/telegram.js';
+import { defaultVariant, variantPrice } from '../lib/menu.js';
 
 const StoreContext = createContext(null);
 
@@ -23,8 +24,8 @@ export function StoreProvider({ children }) {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
 
-  /** Savatcha: [{ productId, quantity }] — narx har doim katalogdan olinadi */
-  const [cart, setCart] = useState(() => storage.get('cart', []));
+  /** Savatcha: [{ productId, variant, quantity }] — narx har doim katalogdan olinadi */
+  const [cart, setCart] = useState(() => storage.get('cart2', []));
   const [tab, setTabState] = useState('home');
   const [filter, setFilter] = useState({ category: 'all', query: '' });
   const [productId, setProductId] = useState(null);
@@ -34,7 +35,7 @@ export function StoreProvider({ children }) {
   const [toastMsg, setToastMsg] = useState(null);
   const toastTimer = useRef(null);
 
-  useEffect(() => storage.set('cart', cart), [cart]);
+  useEffect(() => storage.set('cart2', cart), [cart]);
 
   const t = useCallback((key, params) => translate(lang, key, params), [lang]);
   const loc = useCallback((obj, field) => L(obj, field, lang), [lang]);
@@ -101,7 +102,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (status !== 'ready') return;
     setCart((prev) => {
-      const next = prev.filter((i) => productMap.has(i.productId));
+      const next = prev.filter((i) => variantPrice(productMap.get(i.productId), i.variant));
       return next.length === prev.length ? prev : next;
     });
   }, [status, productMap]);
@@ -111,31 +112,38 @@ export function StoreProvider({ children }) {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const addToCart = useCallback((id, qty = 1) => {
+  const addToCart = useCallback((id, variant, qty = 1) => {
+    const v = variant || defaultVariant(productMap.get(id));
     setCart((prev) => {
-      const found = prev.find((i) => i.productId === id);
-      if (found) return prev.map((i) => (i.productId === id ? { ...i, quantity: Math.min(i.quantity + qty, 50) } : i));
-      return [...prev, { productId: id, quantity: qty }];
+      const found = prev.find((i) => i.productId === id && i.variant === v);
+      if (found) return prev.map((i) => (i === found ? { ...i, quantity: Math.min(i.quantity + qty, 100) } : i));
+      return [...prev, { productId: id, variant: v, quantity: qty }];
     });
     haptic.success();
     toast(translate(lang, 'added'));
-  }, [toast, lang]);
+  }, [toast, lang, productMap]);
 
-  const setQty = useCallback((id, quantity) => {
+  const setQty = useCallback((id, variant, quantity) => {
     haptic.light();
+    const same = (i) => i.productId === id && i.variant === variant;
     setCart((prev) => (quantity <= 0
-      ? prev.filter((i) => i.productId !== id)
-      : prev.map((i) => (i.productId === id ? { ...i, quantity: Math.min(quantity, 50) } : i))));
+      ? prev.filter((i) => !same(i))
+      : prev.map((i) => (same(i) ? { ...i, quantity: Math.min(quantity, 100) } : i))));
   }, []);
 
   const clearCart = useCallback(() => setCart([]), []);
 
   const cartItems = useMemo(
-    () => cart.map((i) => ({ ...i, product: productMap.get(i.productId) })).filter((i) => i.product),
+    () => cart
+      .map((i) => {
+        const product = productMap.get(i.productId);
+        return { ...i, product, price: variantPrice(product, i.variant) };
+      })
+      .filter((i) => i.product && i.price),
     [cart, productMap],
   );
   const cartCount = cartItems.reduce((s, i) => s + i.quantity, 0);
-  const cartTotal = cartItems.reduce((s, i) => s + i.product.newPrice * i.quantity, 0);
+  const cartTotal = cartItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
   const value = {
     lang, setLang, t, loc, money,

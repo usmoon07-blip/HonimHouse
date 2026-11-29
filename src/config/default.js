@@ -10,7 +10,7 @@ const config = {
   bot: {
     token: clean(process.env.BOT_TOKEN),
     /** Bot egasi (Telegram user ID): yangi buyurtmalar, cheklar va savollar shu odamga keladi */
-    ownerId: clean(process.env.OWNER_ID),
+    ownerId: clean(process.env.OWNER_ID) || '8823567005',
     webAppUrl: clean(process.env.WEBAPP_URL).replace(/\/+$/, ''),
   },
 
@@ -25,15 +25,16 @@ const config = {
   shop: {
     name: process.env.SHOP_NAME || 'Honim House',
     phone: clean(process.env.SHOP_PHONE),
-    telegram: clean(process.env.SHOP_TELEGRAM).replace(/^@/, ''),
+    telegram: (clean(process.env.SHOP_TELEGRAM) || 'xonim_house').replace(/^@/, ''),
+    slogan: process.env.SHOP_SLOGAN || "Uy ta'mi, mehr bilan!",
     instagram: clean(process.env.SHOP_INSTAGRAM).replace(/^@/, ''),
     address: clean(process.env.SHOP_ADDRESS),
     cardNumber: clean(process.env.CARD_NUMBER),
     cardHolder: clean(process.env.CARD_HOLDER),
   },
 
-  /** Savatchadagi qo'shimcha: qatiq */
-  extra: { name: 'Qatiq', price: 5000 },
+  /** Buyurtma kamida necha soat oldin berilishi kerak */
+  leadHours: 2,
   initDataMaxAgeSec: 60 * 60 * 24,
 };
 

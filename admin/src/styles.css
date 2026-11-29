@@ -389,3 +389,4 @@ tr.fresh { animation: freshRow 2.5s ease-out 3; }
 .barlist-row:nth-child(4n+2) .barlist-track i { background: var(--green); }
 .barlist-row:nth-child(4n+3) .barlist-track i { background: var(--blue); }
 .barlist-row:nth-child(4n+4) .barlist-track i { background: var(--terra); }
+.settings-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 1200px; }

@@ -6,6 +6,7 @@ import Stars from './Stars.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { api } from '../lib/api.js';
 import { dateTime } from '../lib/format.js';
+import { defaultVariant, variantsOf } from '../lib/menu.js';
 
 export function ReviewItem({ review, showProduct = false }) {
   const { loc, lang } = useStore();
@@ -29,6 +30,7 @@ export default function ProductSheet() {
   const { productId, openProduct, productMap, addToCart, t, loc, money } = useStore();
   const product = productMap.get(productId);
   const [qty, setQty] = useState(1);
+  const [variant, setVariant] = useState(() => defaultVariant(productMap.get(productId)));
   const [reviews, setReviews] = useState([]);
   const sheetRef = useRef(null);
 
@@ -40,6 +42,8 @@ export default function ProductSheet() {
   if (!product) return null;
   const ingredients = loc(product, 'ingredients') || [];
   const discount = product.oldPrice > product.newPrice;
+  const variants = variantsOf(product);
+  const chosen = variants.find((v) => v.id === variant) || variants[0];
 
   return (
     <BottomSheet
@@ -56,9 +60,9 @@ export default function ProductSheet() {
         <button
           type="button"
           className="btn btn-primary btn-block btn-lg"
-          onClick={() => { addToCart(product.id, qty); close(); }}
+          onClick={() => { addToCart(product.id, chosen.id, qty); close(); }}
         >
-          {t('addToCart', { price: money(product.newPrice * qty) })}
+          {t('addToCart', { price: money(chosen.price * qty) })}
         </button>
       )}
     >
@@ -67,9 +71,24 @@ export default function ProductSheet() {
         <h2 className="sheet-name">{loc(product, 'name')}</h2>
         <div className="sheet-prices">
           {discount && <span className="old-price">{money(product.oldPrice)}</span>}
-          <span className="new-price big">{money(product.newPrice)}</span>
+          <span className="new-price big">{money(chosen.price)}</span>
         </div>
         {loc(product, 'description') && <p className="muted">{loc(product, 'description')}</p>}
+
+        <h4 className="sub-title">{t('chooseVariant')}</h4>
+        <div className="variants">
+          {variants.map((v) => (
+            <button key={v.id} type="button" className={`variant ${chosen.id === v.id ? 'on' : ''}`} onClick={() => setVariant(v.id)}>
+              <span className="variant-radio" />
+              <span className="variant-text">
+                <b>{t(`v_${v.id}`)}</b>
+                {v.id !== 'piece' && <small>{t('pcs', { n: v.pieces })}</small>}
+              </span>
+              <b className="variant-price">{money(v.price)}</b>
+            </button>
+          ))}
+        </div>
+        <p className="made-note">{t('madeToOrder')}</p>
 
         {ingredients.length > 0 && (
           <>
@@ -85,7 +104,7 @@ export default function ProductSheet() {
           <div className="qty">
             <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-"><Minus size={16} /></button>
             <span>{qty}</span>
-            <button type="button" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="+"><Plus size={16} /></button>
+            <button type="button" onClick={() => setQty((q) => Math.min(100, q + 1))} aria-label="+"><Plus size={16} /></button>
           </div>
         </div>
 

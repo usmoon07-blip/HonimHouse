@@ -9,6 +9,7 @@ const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
 const { notifyOrderCreated, notifyReceiptReceived, setUserMenuButton } = require('./botController');
 const { t, LANGS } = require('../utils/i18n');
+const { VARIANTS, variantPrice, variantPieces, tashkentMinutes, toMinutes } = require('../utils/menu');
 
 const PHONE_RE = /^\+?[0-9\s\-()]{9,20}$/;
 
@@ -18,9 +19,11 @@ const schemas = {
   order: z.object({
     items: z.array(z.object({
       productId: z.number().int().positive(),
-      quantity: z.number().int().min(1).max(50),
+      variant: z.enum(VARIANTS).optional().default('box'),
+      quantity: z.number().int().min(1).max(100),
     })).min(1, 'err.cartEmpty').max(30),
     addExtra: z.boolean().optional().default(false),
+    deliveryAt: z.string().datetime({ offset: true }).optional().nullable(),
     customerName: z.string().trim().min(2, 'err.name').max(80),
     phone: z.string().trim().regex(PHONE_RE, 'err.phone'),
     location: z.string().trim().min(3, 'err.location').max(500),
@@ -40,13 +43,15 @@ const cartController = {
   async config(req, res) {
     res.json({
       payment: await Setting.payment(),
-      extra: config.extra,
+      ...(await Setting.shop()),
+      leadHours: config.leadHours,
       shop: {
         name: config.shop.name,
         phone: config.shop.phone,
         telegram: config.shop.telegram,
         instagram: config.shop.instagram,
         address: config.shop.address,
+        slogan: config.shop.slogan,
       },
     });
   },
@@ -95,21 +100,41 @@ const cartController = {
   },
 
   async createOrder(req, res) {
-    const { items, addExtra, customerName, phone, location, comment, paymentMethod } = req.body;
+    const { items, addExtra, deliveryAt, customerName, phone, location, comment, paymentMethod } = req.body;
     const products = await Product.findManyActive(items.map((i) => i.productId));
     const byId = new Map(products.map((p) => [p.id, p]));
     if (items.some((i) => !byId.has(i.productId))) {
       return res.status(400).json({ message: t(req.lang, 'err.productsGone') });
     }
 
+    // Yetkazish vaqti: kamida leadHours soat keyin va ish vaqti ichida
+    const shop = await Setting.shop();
+    const when = deliveryAt ? new Date(deliveryAt) : null;
+    const minTime = Date.now() + config.leadHours * 3600 * 1000 - 10 * 60 * 1000;
+    if (!when || Number.isNaN(when.getTime()) || when.getTime() < minTime || when.getTime() > Date.now() + 14 * 86400 * 1000) {
+      return res.status(400).json({ message: t(req.lang, 'err.deliveryTime', { h: config.leadHours }), field: 'deliveryAt' });
+    }
+    const mins = tashkentMinutes(when);
+    if (mins < toMinutes(shop.workStart) || mins > toMinutes(shop.workEnd)) {
+      return res.status(400).json({ message: t(req.lang, 'err.workHours', { start: shop.workStart, end: shop.workEnd }), field: 'deliveryAt' });
+    }
+
     // Narxlar faqat bazadan olinadi (Mini App'dagi narxga ishonilmaydi)
     const merged = new Map();
-    for (const i of items) merged.set(i.productId, Math.min((merged.get(i.productId) || 0) + i.quantity, 50));
-    const orderItems = [...merged].map(([productId, quantity]) => {
-      const p = byId.get(productId);
-      return { productId, name: p.name, price: p.newPrice, quantity, imageUrl: p.imageUrl };
-    });
-    if (addExtra) orderItems.push({ productId: null, name: config.extra.name, price: config.extra.price, quantity: 1, imageUrl: null });
+    for (const i of items) {
+      const key = `${i.productId}:${i.variant}`;
+      merged.set(key, { ...i, quantity: Math.min((merged.get(key)?.quantity || 0) + i.quantity, 100) });
+    }
+    const orderItems = [];
+    for (const i of merged.values()) {
+      const p = byId.get(i.productId);
+      const price = variantPrice(p, i.variant);
+      if (!price) return res.status(400).json({ message: t(req.lang, 'err.variant') });
+      orderItems.push({
+        productId: p.id, name: p.name, variant: i.variant, pieces: variantPieces(p, i.variant), price, quantity: i.quantity, imageUrl: p.imageUrl,
+      });
+    }
+    if (addExtra && shop.extra) orderItems.push({ productId: null, name: shop.extra.name, price: shop.extra.price, quantity: 1, imageUrl: null });
     const total = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
     const pay = await Setting.payment();
@@ -123,6 +148,7 @@ const cartController = {
       customerName,
       phone,
       location,
+      deliveryAt: when,
       comment: comment || null,
       paymentMethod: method,
     });

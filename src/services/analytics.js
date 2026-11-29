@@ -32,7 +32,7 @@ function summarize(orders) {
     conversion: pct(delivered.length, orders.length),
     cancelRate: pct(cancelled.length, orders.length),
     activeAmount: active.reduce((s, o) => s + o.total, 0),
-    portions: orders.reduce((s, o) => s + (Array.isArray(o.items) ? o.items : []).filter((i) => i.productId).reduce((a, i) => a + i.quantity, 0), 0),
+    portions: orders.reduce((s, o) => s + (Array.isArray(o.items) ? o.items : []).filter((i) => i.productId).reduce((a, i) => a + (i.pieces || 1) * i.quantity, 0), 0),
     cardShare: pct(orders.filter((o) => o.paymentMethod === 'card').length, orders.length),
     extraShare: pct(orders.filter((o) => (Array.isArray(o.items) ? o.items : []).some((i) => !i.productId)).length, orders.length),
   };
@@ -88,7 +88,7 @@ async function analytics(periodParam) {
   // Taomlar reytingi
   const ratingMap = new Map(reviewAgg.map((r) => [r.productId, r]));
   const stats = new Map(products.map((p) => [p.id, {
-    id: p.id, name: p.name, price: p.newPrice, isActive: p.isActive, qty: 0, orders: 0, revenue: 0,
+    id: p.id, name: p.name, price: p.newPrice, isActive: p.isActive, qty: 0, portions: 0, orders: 0, revenue: 0,
   }]));
   for (const o of orders) {
     if (o.status === 'BEKOR_QILINDI') continue;
@@ -96,10 +96,11 @@ async function analytics(periodParam) {
       if (!it.productId) continue;
       let s = stats.get(it.productId);
       if (!s) {
-        s = { id: it.productId, name: `${it.name} (o'chirilgan)`, price: it.price, isActive: false, qty: 0, orders: 0, revenue: 0 };
+        s = { id: it.productId, name: `${it.name} (o'chirilgan)`, price: it.price, isActive: false, qty: 0, portions: 0, orders: 0, revenue: 0 };
         stats.set(it.productId, s);
       }
-      s.qty += it.quantity;
+      s.qty += (it.pieces || 1) * it.quantity;
+      s.portions += it.variant && it.variant !== 'piece' ? it.quantity : 0;
       s.orders += 1;
       s.revenue += it.price * it.quantity;
     }

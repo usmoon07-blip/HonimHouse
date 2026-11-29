@@ -12,7 +12,7 @@ export default function Header() {
         </button>
         <div className="app-top-title">
           <b className="brand-font">{config?.shop?.name || 'Honim House'}</b>
-          <small>MILLIY TAOMLAR</small>
+          <small>{t('slogan').toUpperCase()}</small>
         </div>
         <button type="button" className="app-top-btn" onClick={() => setTab('cart')} aria-label={t('nav_cart')}>
           <ShoppingBag size={21} />

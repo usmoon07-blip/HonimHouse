@@ -60,6 +60,11 @@ const T = {
     statusChanged_YETKAZILDI: "#{id}-buyurtma yetkazildi. Yoqimli ishtaha!\n\nTaom yoqdimi? Mini App'da izoh qoldiring.",
     statusChanged_BEKOR_QILINDI: "#{id}-buyurtma bekor qilindi. Savollar bo'lsa, shu yerga yozing.",
     statusChanged_KUTILMOQDA: '#{id}-buyurtma qayta kutilmoqda holatiga qaytarildi.',
+    v_piece: '1 dona',
+    v_box: 'Bir martalik idishda ({n} dona)',
+    v_tray: 'Laganda ({n} dona)',
+    deliveryAt: 'Yetkazish vaqti',
+    madeToOrder: 'Honimlarimiz buyurtma asosida tayyorlanadi.',
   },
   ru: {
     langChosen: 'Выбран русский язык.\n\nЧтобы выбрать блюдо и оформить заказ, нажмите «Меню».\n\nЕсли есть вопросы — напишите их сюда.',
@@ -103,6 +108,11 @@ const T = {
     statusChanged_YETKAZILDI: 'Заказ #{id} доставлен. Приятного аппетита!\n\nПонравилось блюдо? Оставьте отзыв в Mini App.',
     statusChanged_BEKOR_QILINDI: 'Заказ #{id} отменён. Если есть вопросы — напишите сюда.',
     statusChanged_KUTILMOQDA: 'Заказ #{id} снова в ожидании.',
+    v_piece: '1 шт',
+    v_box: 'В одноразовой посуде ({n} шт)',
+    v_tray: 'На лягане ({n} шт)',
+    deliveryAt: 'Время доставки',
+    madeToOrder: 'Наши ханумы готовятся под заказ.',
   },
   en: {
     langChosen: 'English selected.\n\nTo choose a dish and place an order, tap «Menu».\n\nIf you have questions, write them here.',
@@ -146,6 +156,11 @@ const T = {
     statusChanged_YETKAZILDI: 'Order #{id} delivered. Enjoy your meal!\n\nDid you like it? Leave a review in the Mini App.',
     statusChanged_BEKOR_QILINDI: 'Order #{id} has been cancelled. If you have questions, write here.',
     statusChanged_KUTILMOQDA: 'Order #{id} is pending again.',
+    v_piece: '1 piece',
+    v_box: 'In a disposable box ({n} pcs)',
+    v_tray: 'On a lagan platter ({n} pcs)',
+    deliveryAt: 'Delivery time',
+    madeToOrder: 'Our khanum is made to order.',
   },
 };
 
@@ -164,6 +179,9 @@ const ERR = {
     'err.orderNotFound': 'Buyurtma topilmadi',
     'err.receiptNotNeeded': 'Bu buyurtma uchun chek kerak emas',
     'err.openInTelegram': 'Ilovani Telegram bot ichidan oching.',
+    'err.variant': "Bu variant mavjud emas. Savatchani yangilang.",
+    'err.deliveryTime': 'Yetkazish vaqtini tanlang — kamida {h} soat keyin.',
+    'err.workHours': 'Ish vaqtimiz: {start} – {end}. Boshqa vaqtni tanlang.',
   },
   ru: {
     'err.phone': 'Неверный номер телефона',
@@ -179,6 +197,9 @@ const ERR = {
     'err.orderNotFound': 'Заказ не найден',
     'err.receiptNotNeeded': 'Для этого заказа чек не нужен',
     'err.openInTelegram': 'Откройте приложение через Telegram-бота.',
+    'err.variant': 'Этот вариант недоступен. Обновите корзину.',
+    'err.deliveryTime': 'Выберите время доставки — минимум через {h} ч.',
+    'err.workHours': 'Мы работаем: {start} – {end}. Выберите другое время.',
   },
   en: {
     'err.phone': 'Invalid phone number',
@@ -194,6 +215,9 @@ const ERR = {
     'err.orderNotFound': 'Order not found',
     'err.receiptNotNeeded': 'This order does not need a receipt',
     'err.openInTelegram': 'Please open the app from the Telegram bot.',
+    'err.variant': 'This option is not available. Please refresh your cart.',
+    'err.deliveryTime': 'Choose a delivery time — at least {h} hours from now.',
+    'err.workHours': 'Our working hours: {start} – {end}. Please choose another time.',
   },
 };
 

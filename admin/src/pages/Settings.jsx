@@ -4,7 +4,7 @@ import Toggle from '../components/Toggle';
 import { api } from '../api';
 
 export default function Settings() {
-  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true' });
+  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true', extraEnabled: 'false', extraName: '', extraPrice: '', workStart: '09:00', workEnd: '21:00' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -12,7 +12,7 @@ export default function Settings() {
 
   useEffect(() => {
     api.settings()
-      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true' }))
+      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true', extraEnabled: s.extraEnabled || 'false', extraName: s.extraName || '', extraPrice: s.extraPrice || '', workStart: s.workStart || '09:00', workEnd: s.workEnd || '21:00' }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
@@ -72,6 +72,36 @@ export default function Settings() {
           </div>
           {error && <div className="error-box">{error}</div>}
           {message && <div className="ok-box">{message}</div>}
+          <button type="submit" className="btn btn-primary" disabled={saving || loading}>
+            <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+          </button>
+        </div>
+
+        <div className="settings-card">
+          <h3>Ish vaqti (yetkazish)</h3>
+          <p className="muted">Mijoz shu oraliqdagi vaqtni tanlaydi. Buyurtma kamida 2 soat oldin beriladi.</p>
+          <div className="form-field">
+            <label htmlFor="s-ws">Boshlanishi</label>
+            <input id="s-ws" type="time" value={form.workStart} onChange={set('workStart')} disabled={loading} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-we">Tugashi</label>
+            <input id="s-we" type="time" value={form.workEnd} onChange={set('workEnd')} disabled={loading} />
+          </div>
+          <h3>Savatchadagi qo'shimcha taklif</h3>
+          <Toggle
+            checked={form.extraEnabled === 'true'}
+            onChange={(v) => setForm((f) => ({ ...f, extraEnabled: v ? 'true' : 'false' }))}
+            label="Savatchada «qo'shasizmi?» taklifi ko'rinsin"
+          />
+          <div className="form-field">
+            <label htmlFor="s-en">Nomi</label>
+            <input id="s-en" value={form.extraName} onChange={set('extraName')} placeholder="Qatiq" disabled={loading} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-ep">Narxi (so'm)</label>
+            <input id="s-ep" inputMode="numeric" value={form.extraPrice} onChange={set('extraPrice')} placeholder="5000" disabled={loading} />
+          </div>
           <button type="submit" className="btn btn-primary" disabled={saving || loading}>
             <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>

@@ -7,6 +7,7 @@ const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
 const { money, escapeHtml } = require('../utils/format');
 const { t, normalizeLang } = require('../utils/i18n');
+const { variantLabel, formatDelivery } = require('../utils/menu');
 
 const LANG_BUTTONS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']];
 
@@ -43,9 +44,12 @@ function appKeyboard(lang) {
   return new InlineKeyboard().webApp(t(lang, 'openApp'), config.bot.webAppUrl);
 }
 
-function itemsText(items) {
+function itemsText(items, lang = 'uz') {
   return (Array.isArray(items) ? items : [])
-    .map((i) => `• ${escapeHtml(i.name)} × ${i.quantity} — <b>${money(i.price * i.quantity)}</b>`)
+    .map((i) => {
+      const v = variantLabel(i, lang);
+      return `• ${escapeHtml(i.name)}${v ? ` — ${escapeHtml(v)}` : ''} × ${i.quantity} — <b>${money(i.price * i.quantity)}</b>`;
+    })
     .join('\n');
 }
 
@@ -72,24 +76,32 @@ function welcomeText(name) {
   return [
     `<b>Assalomu alaykum, ${n}!</b>`,
     '',
-    `<b>${shop}</b>ga xush kelibsiz! Issiqqina honim buyurtma qilish uchun quyidagi «Menyu» tugmasini bosing.`,
+    `<b>${shop}</b>ga xush kelibsiz! Honim buyurtma qilish uchun quyidagi «Menyu» tugmasini bosing.`,
+    '',
+    `Honimlarimiz buyurtma asosida tayyorlanadi — kamida ${config.leadHours} soat oldin buyurtma bering.`,
     '',
     "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz.",
     '',
     '',
     `<b>Здравствуйте, ${n}!</b>`,
     '',
-    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать горячий ханум, нажмите кнопку «Меню» ниже.`,
+    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать ханум, нажмите кнопку «Меню» ниже.`,
+    '',
+    `Наши ханумы готовятся под заказ — пожалуйста, заказывайте минимум за ${config.leadHours} часа.`,
     '',
     'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим.',
     '',
     '',
     `<b>Hello, ${n}!</b>`,
     '',
-    `Welcome to <b>${shop}</b>! To order hot khanum, tap the «Menu» button below.`,
+    `Welcome to <b>${shop}</b>! To order khanum, tap the «Menu» button below.`,
+    '',
+    `Our khanum is made to order — please order at least ${config.leadHours} hours ahead.`,
     '',
     "If you have any questions, write them here — we'll be sure to reply.",
     '',
+    '',
+    `<i>${shop} — uy ta'mi, mehr bilan!</i>`,
     '',
     '<b>Tilni tanlang / Выберите язык / Choose language</b>',
   ].join('\n');
@@ -120,6 +132,7 @@ function ownerOrderText(order, title) {
     '',
     `Jami: <b>${money(order.total)}</b>`,
     `To'lov: ${order.paymentMethod === 'card' ? "Karta orqali o'tkazma" : 'Naqd (kuryerga)'}`,
+    `Yetkazish vaqti: <b>${formatDelivery(order.deliveryAt)}</b>`,
     `Manzil: ${locationText(order.location)}`,
     order.comment ? `Izoh: ${escapeHtml(order.comment)}` : '',
     '',
@@ -197,7 +210,8 @@ const botController = {
     if (!orders.length) return ctx.reply(t(lang, 'noOrders'), { reply_markup: appKeyboard(lang) });
     const text = orders.slice(0, 5).map((o) => [
       `<b>${t(lang, 'order')} #${o.id}</b> · ${t(lang, `status_${o.status}`)}`,
-      itemsText(o.items),
+      itemsText(o.items, lang),
+      `${t(lang, 'deliveryAt')}: ${formatDelivery(o.deliveryAt, lang)}`,
       `${t(lang, 'total')}: <b>${money(o.total)}</b>`,
     ].join('\n')).join('\n\n');
     return ctx.reply(text, { parse_mode: 'HTML', reply_markup: appKeyboard(lang) });
@@ -299,10 +313,11 @@ async function notifyOrderCreated(order) {
     t(lang, 'orderAccepted'),
     '',
     `<b>${t(lang, 'order')} #${order.id}</b>`,
-    itemsText(order.items),
+    itemsText(order.items, lang),
     '',
     `${t(lang, 'total')}: <b>${money(order.total)}</b>`,
     `${t(lang, 'payment')}: ${t(lang, order.paymentMethod === 'card' ? 'pay_card' : 'pay_cash')}`,
+    `${t(lang, 'deliveryAt')}: <b>${formatDelivery(order.deliveryAt, lang)}</b>`,
     `${t(lang, 'address')}: ${locationText(order.location)}`,
   ];
   if (order.paymentMethod === 'card') {

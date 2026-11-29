@@ -1,7 +1,7 @@
 /* Bitta buyruq bilan hammasini ishga tushiradi:
    1) kerak bo'lsa paketlarni o'rnatadi
    2) bazani tayyorlaydi (migratsiya + seed)
-   3) ngrok'ni ishga tushirib, uning https manzilini .env dagi WEBAPP_URL ga yozadi
+   3) tunnel (ngrok yoki ro'yxatdan o'tishsiz Cloudflare) ishga tushirib, https manzilini .env dagi WEBAPP_URL ga yozadi
    4) API + Bot, Mini App va Admin Panel'ni ishga tushiradi */
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -75,39 +75,56 @@ function getNgrokUrl() {
 }
 
 async function startNgrok() {
+  const token = readEnvValue('NGROK_AUTHTOKEN');
   const check = spawnSync(isWin ? 'where' : 'which', ['ngrok'], { shell: isWin });
-  if (check.status !== 0) {
-    console.warn("\nngrok topilmadi. Mini App Telegram'da ochilmaydi, lekin Admin Panel va brauzer versiyasi ishlaydi.");
-    console.warn('   ngrok o\'rnating: https://ngrok.com/download');
+  if (check.status !== 0 || !token) return null;
+  let url = await getNgrokUrl();
+  if (url) return url;
+  log('ngrok ishga tushirilmoqda...');
+  const child = spawn('ngrok', ['http', '5173', '--log', 'stdout', '--authtoken', token], { cwd: ROOT, shell: isWin, stdio: 'ignore' });
+  process.on('exit', () => child.kill());
+  for (let i = 0; i < 30 && !url; i += 1) {
+    await new Promise((r) => setTimeout(r, 500));
+    url = await getNgrokUrl();
+  }
+  return url;
+}
+
+/** Cloudflare quick tunnel: ro'yxatdan o'tish va token kerak emas */
+async function startCloudflare() {
+  try {
+    const cf = require('cloudflared');
+    if (!fs.existsSync(cf.bin)) {
+      log("Cloudflare tunnel dasturi yuklab olinmoqda (bir marta)...");
+      await cf.install(cf.bin);
+    }
+    log('Cloudflare tunnel ishga tushirilmoqda...');
+    const t = cf.Tunnel.quick('http://localhost:5173');
+    process.on('exit', () => t.stop());
+    const url = await new Promise((resolve, reject) => {
+      t.once('url', resolve);
+      t.once('error', reject);
+      setTimeout(() => reject(new Error('30 soniyada manzil olinmadi')), 30000);
+    });
+    await new Promise((resolve) => {
+      t.once('connected', resolve);
+      setTimeout(resolve, 15000);
+    });
+    return url;
+  } catch (err) {
+    console.warn(`\nCloudflare tunnelini ishga tushirib bo'lmadi: ${err.message}`);
     return null;
   }
-  let url = await getNgrokUrl();
+}
+
+async function startTunnel() {
+  const url = (await startNgrok()) || (await startCloudflare());
   if (!url) {
-    log('ngrok ishga tushirilmoqda...');
-    const token = readEnvValue('NGROK_AUTHTOKEN');
-    const args = ['http', '5173', '--log', 'stdout'];
-    if (token) args.push('--authtoken', token);
-    const child = spawn('ngrok', args, { cwd: ROOT, shell: isWin, stdio: ['ignore', 'pipe', 'pipe'] });
-    let errText = '';
-    child.stdout.on('data', (d) => { errText += d; });
-    child.stderr.on('data', (d) => { errText += d; });
-    process.on('exit', () => child.kill());
-    for (let i = 0; i < 30 && !url; i += 1) {
-      await new Promise((r) => setTimeout(r, 500));
-      url = await getNgrokUrl();
-    }
-    if (!url) {
-      console.warn('\nngrok manzilini olib bo\'lmadi.');
-      if (/authtoken|ERR_NGROK_4018/i.test(errText)) {
-        console.warn("   ngrok tokeni noto'g'ri yoki yo'q. .env dagi NGROK_AUTHTOKEN ni tekshiring yoki shu buyruqni bajaring:");
-        console.warn('   ngrok config add-authtoken SIZNING_TOKENINGIZ');
-        console.warn('   (token: https://dashboard.ngrok.com/get-started/your-authtoken)');
-      }
-      return null;
-    }
+    console.warn("\nMini App uchun https manzil olinmadi. Admin Panel ishlaydi, lekin Telegram'da Mini App ochilmaydi.");
+    return null;
   }
   setEnvValue('WEBAPP_URL', url);
-  log(`ngrok manzili .env ga yozildi: ${url}`);
+  log(`Mini App manzili .env ga yozildi: ${url}`);
   return url;
 }
 
@@ -119,12 +136,12 @@ async function main() {
   run(npm, ['run', 'db:migrate']);
   run(npm, ['run', 'db:seed']);
 
-  const url = await startNgrok();
+  const url = await startTunnel();
 
   log('Hammasi ishga tushirilmoqda...');
   console.log('   • Admin Panel:  http://localhost:5174');
   console.log('   • Mini App:     http://localhost:5173');
-  if (url) console.log("   • Telegram'da botingizga /start yozing → «Menyu»");
+  if (url) console.log("   • Telegram: https://t.me/honim_house_bot → /start → «Menyu»");
   console.log("   To'xtatish uchun: Ctrl + C\n");
 
   const dev = spawn(npm, ['run', 'dev'], { cwd: ROOT, stdio: 'inherit', shell: isWin });

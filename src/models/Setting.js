@@ -7,6 +7,11 @@ const DEFAULTS = {
   cardHolder: () => config.shop.cardHolder,
   paymentNote: () => '',
   cardEnabled: () => 'true',
+  extraEnabled: () => 'false',
+  extraName: () => 'Qatiq',
+  extraPrice: () => '5000',
+  workStart: () => '09:00',
+  workEnd: () => '21:00',
 };
 
 const KEYS = Object.keys(DEFAULTS);
@@ -30,6 +35,17 @@ const Setting = {
       }));
     await prisma.$transaction(ops);
     return Setting.getAll();
+  },
+
+  /** Savatchadagi qo'shimcha mahsulot va ish vaqti */
+  async shop() {
+    const s = await Setting.getAll();
+    const price = parseInt(s.extraPrice, 10) || 0;
+    return {
+      extra: s.extraEnabled === 'true' && s.extraName && price > 0 ? { name: s.extraName, price } : null,
+      workStart: s.workStart || '09:00',
+      workEnd: s.workEnd || '21:00',
+    };
   },
 
   /** Mijozga ko'rsatiladigan to'lov ma'lumotlari */

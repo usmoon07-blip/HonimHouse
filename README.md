@@ -23,11 +23,18 @@ Mini App va Admin Panel — 3 tilda (o'zbek, rus, ingliz).
 5. Karta orqali to'lovda mijoz chek rasmini Mini App'dan yoki botga yuboradi — chek egasiga va Admin Panelga keladi.
 6. Mijoz botga oddiy matn yozsa — savol egasiga boradi; egasi shu xabarga **Reply** qilsa, javob mijozga yetadi.
 
+## Menyu
+Har bir honim 3 xil variantda sotiladi: **1 dona**, **bir martalik idishda** va **laganda** (porsiya — 10 yoki 15 dona).
+Narxlar Admin Panel → Mahsulotlar'da o'zgartiriladi. Mijoz yetkazish vaqtini tanlaydi — kamida **2 soat** keyin,
+ish vaqti ichida (Admin Panel → Sozlamalar, standart 09:00–21:00).
+
 ## Eng oson ishga tushirish
 1. `.env.example` dan nusxa olib, nomini `.env` qiling va qiymatlarni to'ldiring.
 2. **Windows:** `START-Windows.bat` ni ikki marta bosing. **Mac:** `START-Mac.command` ni ikki marta bosing.
 
-Skript paketlarni o'rnatadi, bazani tayyorlaydi, ngrok'ni ishga tushirib manzilini `.env` ga yozadi va hammasini yoqadi.
+Skript paketlarni o'rnatadi, bazani tayyorlaydi, Mini App uchun https tunnel ochadi (ngrok tokeni bo'lmasa —
+ro'yxatdan o'tishsiz Cloudflare tunneli), manzilini `.env` ga yozadi va hammasini yoqadi.
+Bot: https://t.me/honim_house_bot. Bot egasi (`OWNER_ID`) botga bir marta `/start` bosishi kerak.
 
 ## Qo'lda ishga tushirish
 ```bash
