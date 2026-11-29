@@ -4,11 +4,14 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const clean = (v) => String(v || '').trim();
 
 const publicUrl = clean(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL).replace(/\/+$/, '');
+const serverless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 const config = {
   port: Number(process.env.PORT) || 4000,
   /** Serverning ommaviy manzili (Render o'zi RENDER_EXTERNAL_URL beradi). Bo'lsa — webhook, bo'lmasa — polling */
   publicUrl,
+  /** Netlify Functions (serverless): server doimiy ishlamaydi, faqat so'rovda */
+  serverless,
   miniappDist: path.resolve(__dirname, '../../miniapp/dist'),
   adminDist: path.resolve(__dirname, '../../admin/dist'),
   databaseUrl: clean(process.env.DATABASE_URL),

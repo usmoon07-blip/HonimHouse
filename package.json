@@ -18,7 +18,8 @@
     "db:studio": "prisma studio",
     "go": "node scripts/launch.js",
     "build:server": "npm install --include=dev && npm --prefix miniapp install --include=dev && npm --prefix admin install --include=dev && npm --prefix miniapp run build && npm --prefix admin run build",
-    "start:server": "prisma migrate deploy && node src/index.js"
+    "start:server": "prisma migrate deploy && node src/index.js",
+    "build:netlify": "npm --prefix miniapp install --include=dev && npm --prefix admin install --include=dev && npm --prefix miniapp run build && npm --prefix admin run build && node scripts/build-site.js"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -28,6 +29,7 @@
     "grammy": "^1.36.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+    "serverless-http": "^3.2.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {

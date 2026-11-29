@@ -25,14 +25,36 @@ const useWebhook = Boolean(bot && config.publicUrl.startsWith('https://'));
 const webhookPath = bot ? `/telegram/${sha256(config.bot.token).slice(0, 32)}` : null;
 const webhookSecret = bot ? sha256(`${config.bot.token}:webhook`).slice(0, 48) : null;
 
+if (bot) registerBotRoutes(bot);
+
 const app = express();
+// Netlify funksiyasi orqali kelgan so'rovlarda yo'l prefiksini olib tashlash
+app.use((req, res, next) => {
+  req.url = req.url.replace(/^\/\.netlify\/functions\/server/, '') || '/';
+  next();
+});
+// serverless-http so'rov tanasini Buffer sifatida beradi — JSON'ni o'zimiz o'qiymiz
+app.use((req, res, next) => {
+  if (!Buffer.isBuffer(req.body)) return next();
+  const type = String(req.headers['content-type'] || '');
+  if (type.includes('application/json')) {
+    try {
+      req.body = JSON.parse(req.body.toString('utf8') || '{}');
+    } catch {
+      return res.status(400).json({ message: "Noto'g'ri JSON" });
+    }
+  } else if (!type.includes('multipart/form-data')) {
+    req.body = undefined;
+  }
+  return next();
+});
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(cors());
 
 // Telegram webhook (serverda) — boshqa yo'llardan oldin
 if (useWebhook) {
-  app.post(webhookPath, express.json(), webhookCallback(bot, 'express', { secretToken: webhookSecret }));
+  app.post(webhookPath, express.json(), webhookCallback(bot, 'express', { secretToken: webhookSecret, timeoutMilliseconds: 9000, onTimeout: 'return' }));
 }
 
 app.use(express.json({ limit: '1mb' }));
@@ -51,6 +73,7 @@ const sendUpload = async (req, res, next) => {
     if (!file) return next();
     res.set('Content-Type', file.mimeType);
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.set('Netlify-CDN-Cache-Control', 'public, max-age=31536000, immutable');
     return res.send(Buffer.from(file.data));
   } catch (err) {
     return next(err);
@@ -93,7 +116,6 @@ app.use((err, req, res, next) => {
 
 async function startBot() {
   if (!bot) return;
-  registerBotRoutes(bot);
   try {
     await bot.init();
     await setupBotUi(bot);
@@ -145,7 +167,9 @@ async function main() {
   process.once('SIGTERM', shutdown);
 }
 
-main().catch((err) => {
+module.exports = { app, webhookPath, webhookSecret };
+
+if (require.main === module) main().catch((err) => {
   console.error('Ishga tushirishda xatolik:', err.message);
   if (/DATABASE_URL|connect|P1001|P1000|P3009|does not exist/i.test(err.message)) {
     console.error("DATABASE_URL to'g'riligini tekshiring va `npx prisma migrate deploy` ni bajaring.");

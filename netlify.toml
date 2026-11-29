@@ -1,0 +1,45 @@
+# Netlify: Mini App (/) + Admin Panel (/admin) — statik, API va Telegram webhook — Netlify Function
+[build]
+  command = "npm run build:netlify"
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "zisi"
+  included_files = [
+    "node_modules/.prisma/client/libquery_engine-rhel-openssl-3.0.x.so.node",
+    "node_modules/.prisma/client/schema.prisma",
+  ]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/server/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "/.netlify/functions/server/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/telegram/*"
+  to = "/.netlify/functions/server/telegram/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

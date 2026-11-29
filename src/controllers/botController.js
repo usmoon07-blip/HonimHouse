@@ -301,7 +301,7 @@ async function changeOrderStatus(id, status) {
   if (!before) return null;
   if (before.status === status) return before;
   const order = await Order.setStatus(id, status);
-  notifyOrderStatus(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
+  await notifyOrderStatus(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
   return order;
 }
 

@@ -28,7 +28,20 @@ Har bir honim 3 xil variantda sotiladi: **1 dona**, **bir martalik idishda** va 
 Narxlar Admin Panel → Mahsulotlar'da o'zgartiriladi. Mijoz yetkazish vaqtini tanlaydi — kamida **2 soat** keyin,
 ish vaqti ichida (Admin Panel → Sozlamalar, standart 09:00–21:00).
 
-## Eng oson ishga tushirish
+## Serverda (Netlify, bepul)
+| | Manzil |
+|---|---|
+| Mini App | https://honim-house.netlify.app |
+| Admin Panel | https://honim-house.netlify.app/admin |
+| Bot | https://t.me/honim_house_bot (webhook) |
+
+Statik fayllar (`site/` — Mini App ildizda, Admin `/admin` da) va bitta Netlify Function (`netlify/functions/server.js`)
+— butun API, rasmlar va Telegram webhook. Sozlamalar Netlify → Site configuration → Environment variables'da.
+Qayta joylash: `npm run build:netlify && netlify deploy --prod --no-build --dir site --functions netlify/functions`.
+
+⚠️ Server ishlayotganda botni kompyuterda (START) ishga tushirmang — bitta bot ikki joyda ishlay olmaydi.
+
+## Eng oson ishga tushirish (kompyuterda)
 1. `.env.example` dan nusxa olib, nomini `.env` qiling va qiymatlarni to'ldiring.
 2. **Windows:** `START-Windows.bat` ni ikki marta bosing. **Mac:** `START-Mac.command` ni ikki marta bosing.
 

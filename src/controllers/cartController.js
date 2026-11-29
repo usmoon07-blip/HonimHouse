@@ -86,7 +86,7 @@ const cartController = {
 
   async setLanguage(req, res) {
     const user = await User.setLanguage(req.user.id, req.body.language);
-    setUserMenuButton(user.telegramId, user.language).catch(() => {});
+    await setUserMenuButton(user.telegramId, user.language).catch(() => {});
     res.json({ language: user.language });
   },
 
@@ -152,7 +152,7 @@ const cartController = {
       comment: comment || null,
       paymentMethod: method,
     });
-    notifyOrderCreated(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
+    await notifyOrderCreated(order).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
     return res.status(201).json(order);
   },
 
@@ -165,7 +165,7 @@ const cartController = {
     }
     const saved = await Upload.create({ mimeType: req.file.mimetype, data: req.file.buffer });
     const updated = await Order.setReceipt(order.id, `/uploads/${saved.id}`);
-    notifyReceiptReceived(updated, req.file.buffer).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
+    await notifyReceiptReceived(updated, req.file.buffer).catch((e) => console.error('Bot xabari yuborilmadi:', e.message));
     return res.json(updated);
   },
 
