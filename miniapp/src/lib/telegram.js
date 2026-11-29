@@ -1,7 +1,8 @@
 export const tg = window.Telegram?.WebApp;
 export const isTelegram = Boolean(tg && tg.initData);
 
-const BG = '#FBF8F0';
+const BG = '#FFFDF4';
+const TOP = '#142A70'; // yuqori panel rangi (Telegram tugmalari shu fonda turadi)
 
 function safe(fn) {
   try {
@@ -20,7 +21,7 @@ export function initTelegram() {
   setTimeout(expand, 600);
   safe(() => tg.onEvent('viewportChanged', (e) => { if (e?.isStateStable) expand(); }));
   if (tg.isVersionAtLeast?.('6.1')) {
-    safe(() => tg.setHeaderColor(BG));
+    safe(() => tg.setHeaderColor(TOP));
     safe(() => tg.setBackgroundColor(BG));
   }
   if (tg.isVersionAtLeast?.('7.10')) safe(() => tg.setBottomBarColor(BG));
