@@ -16,6 +16,7 @@ export default function Cart() {
   const [dayIdx, setDayIdx] = useState(0);
   const [slot, setSlot] = useState('');
   const cardEnabled = Boolean(config?.payment?.cardEnabled);
+  const cashEnabled = config?.payment?.cashEnabled !== false;
   const tu = tgUser();
 
   const [addExtra, setAddExtra] = useState(false);
@@ -25,6 +26,11 @@ export default function Cart() {
   const [coords, setCoords] = useState(null);
   const [comment, setComment] = useState('');
   const [method, setMethod] = useState('cash');
+  const [addr, setAddr] = useState({ entrance: '', floor: '', apartment: '', doorCode: '' });
+  useEffect(() => {
+    if (!cashEnabled && cardEnabled) setMethod('card');
+    if (cashEnabled && !cardEnabled) setMethod('cash');
+  }, [cashEnabled, cardEnabled]);
   const [locating, setLocating] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -82,6 +88,12 @@ export default function Cart() {
         location,
         comment: comment.trim() || null,
         paymentMethod: method,
+        entrance: addr.entrance.trim() || null,
+        floor: addr.floor.trim() || null,
+        apartment: addr.apartment.trim() || null,
+        doorCode: addr.doorCode.trim() || null,
+        latitude: coords ? Number(coords.latitude.toFixed(6)) : null,
+        longitude: coords ? Number(coords.longitude.toFixed(6)) : null,
       });
       haptic.success();
       clearCart();
@@ -195,13 +207,28 @@ export default function Cart() {
           {isTelegram && <button type="button" className="btn btn-soft" onClick={sharePhone}>{t('sharePhone')}</button>}
         </div>
         <textarea className="input" rows={2} placeholder={t('address')} value={address} onChange={(e) => setAddress(e.target.value)} />
+        <small className="field-note">{t('addrDetails')}</small>
+        <div className="addr-grid">
+          {['entrance', 'floor', 'apartment', 'doorCode'].map((k) => (
+            <input
+              key={k}
+              className="input"
+              inputMode={k === 'doorCode' ? 'text' : 'numeric'}
+              placeholder={t(k)}
+              value={addr[k]}
+              maxLength={k === 'doorCode' ? 30 : 20}
+              onChange={(e) => setAddr((a) => ({ ...a, [k]: e.target.value }))}
+            />
+          ))}
+        </div>
         <button type="button" className={`btn btn-outline btn-block ${coords ? 'ok' : ''}`} onClick={detectLocation} disabled={locating}>
           {locating ? t('locating') : coords ? t('locationOk') : t('myLocation')}
         </button>
+        {!coords && <small className="field-note">{t('locationHint')}</small>}
         <input className="input" placeholder={t('comment')} value={comment} onChange={(e) => setComment(e.target.value)} />
       </section>
 
-      {cardEnabled && (
+      {cardEnabled && cashEnabled && (
         <section className="form-card">
           <h3>{t('payMethod')}</h3>
           <div className="pay-methods">

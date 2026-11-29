@@ -76,6 +76,16 @@ model Order {
   comment       String?
   /// Mijoz tanlagan yetkazish vaqti
   deliveryAt    DateTime?
+  /// Lokatsiya koordinatalari (Mini App'dan) va manzil tafsilotlari
+  latitude      Float?
+  longitude     Float?
+  entrance      String?
+  floor         String?
+  apartment     String?
+  doorCode      String?
+  /// Yandex Dostavka buyurtmasi (claim) va holati
+  yandexClaimId String?
+  yandexStatus  String?
   /// "cash" — naqd (kuryerga), "card" — kartaga o'tkazma + chek
   paymentMethod String      @default("cash")
   receiptUrl    String?

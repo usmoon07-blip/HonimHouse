@@ -17,7 +17,7 @@ const isOwner = (id) => Boolean(config.bot.ownerId) && String(id) === config.bot
 /** Buyurtma holatlari ketma-ketligi: egasiga keyingi qadam tugmalari */
 const NEXT_STEPS = {
   KUTILMOQDA: [['Tayyorlash', 'TAYYORLANMOQDA'], ['Bekor qilish', 'BEKOR_QILINDI']],
-  TAYYORLANMOQDA: [["Yo'lga chiqdi", 'YOLDA'], ['Bekor qilish', 'BEKOR_QILINDI']],
+  TAYYORLANMOQDA: [['Yandex Dostavka', 'YANDEX'], ["Yo'lga chiqdi", 'YOLDA'], ['Bekor qilish', 'BEKOR_QILINDI']],
   YOLDA: [['Yetkazildi', 'YETKAZILDI']],
   YETKAZILDI: [],
   BEKOR_QILINDI: [],
@@ -35,7 +35,11 @@ function ownerButtons(order) {
   const steps = NEXT_STEPS[order.status] || [];
   if (!steps.length) return undefined;
   const kb = new InlineKeyboard();
-  steps.forEach(([label, status]) => kb.text(label, `ord:${status}:${order.id}`));
+  steps.forEach(([label, status]) => {
+    if (status === 'YANDEX') {
+      if (!order.yandexClaimId) kb.text('🚕 Yandex Dostavka', `yx:${order.id}`).row();
+    } else kb.text(label, `ord:${status}:${order.id}`);
+  });
   return kb;
 }
 
@@ -134,6 +138,8 @@ function ownerOrderText(order, title) {
     `To'lov: ${order.paymentMethod === 'card' ? "Karta orqali o'tkazma" : 'Naqd (kuryerga)'}`,
     `Yetkazish vaqti: <b>${formatDelivery(order.deliveryAt)}</b>`,
     `Manzil: ${locationText(order.location)}`,
+    [order.entrance && `podyezd ${escapeHtml(order.entrance)}`, order.floor && `qavat ${escapeHtml(order.floor)}`, order.apartment && `xonadon ${escapeHtml(order.apartment)}`, order.doorCode && `domofon ${escapeHtml(order.doorCode)}`].filter(Boolean).join(', '),
+    order.yandexClaimId ? `Yandex Dostavka: ${escapeHtml(order.yandexStatus || 'yuborildi')}` : '',
     order.comment ? `Izoh: ${escapeHtml(order.comment)}` : '',
     '',
     `Holat: <b>${STATUS_UZ[order.status]}</b>`,
@@ -287,6 +293,29 @@ const botController = {
       ? ctx.editMessageCaption({ caption: text, ...extra })
       : ctx.editMessageText(text, { ...extra, link_preview_options: { is_disabled: true } });
     return edit.catch(() => {});
+  },
+
+  /** Egasi Telegram'dan buyurtmani Yandex Dostavka'ga yuboradi */
+  async ownerYandex(ctx) {
+    if (!isOwner(ctx.from.id)) return ctx.answerCallbackQuery({ text: "Ruxsat yo'q", show_alert: true });
+    const id = Number(ctx.match[1]);
+    const order = await Order.findById(id);
+    if (!order) return ctx.answerCallbackQuery({ text: 'Buyurtma topilmadi', show_alert: true });
+    if (order.yandexClaimId) return ctx.answerCallbackQuery({ text: 'Allaqachon yuborilgan', show_alert: true });
+    try {
+      const yandex = require('../services/yandexDelivery');
+      const r = await yandex.sendOrder(order);
+      await Order.setYandex(id, r.claimId, r.status);
+      const updated = await changeOrderStatus(id, 'YOLDA') || await Order.findById(id);
+      await ctx.answerCallbackQuery({ text: `Yandex: ${yandex.STATUS_UZ[r.status] || r.status}` });
+      const msg = ctx.callbackQuery.message;
+      const fresh = await Order.findById(id);
+      const text = ownerOrderText(fresh || updated, msg?.caption != null ? 'Chek keldi — buyurtma' : 'Yangi buyurtma');
+      const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(fresh || updated) };
+      return (msg?.caption != null ? ctx.editMessageCaption({ caption: text, ...extra }) : ctx.editMessageText(text, { ...extra, link_preview_options: { is_disabled: true } })).catch(() => {});
+    } catch (e) {
+      return ctx.answerCallbackQuery({ text: e.message.slice(0, 190), show_alert: true });
+    }
   },
 
   async fallback(ctx) {

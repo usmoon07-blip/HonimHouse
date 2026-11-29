@@ -11,6 +11,7 @@ const Setting = require('../models/Setting');
 const { signAdminToken, safeEqual } = require('../middlewares/auth.middleware');
 const { changeOrderStatus } = require('./botController');
 const { analytics } = require('../services/analytics');
+const yandex = require('../services/yandexDelivery');
 
 const STATUSES = ['KUTILMOQDA', 'TAYYORLANMOQDA', 'YOLDA', 'YETKAZILDI', 'BEKOR_QILINDI'];
 const optText = (max) => z.string().trim().max(max).optional().nullable().transform((v) => v || null);
@@ -30,6 +31,13 @@ const schemas = {
     extraPrice: z.string().trim().regex(/^\d{0,9}$/, "Narx faqat raqam bo'lsin").optional(),
     workStart: z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Vaqt 09:00 ko\'rinishida bo\'lsin').optional(),
     workEnd: z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Vaqt 21:00 ko\'rinishida bo\'lsin').optional(),
+    cashEnabled: z.enum(['true', 'false']).optional(),
+    yandexToken: z.string().trim().max(400).optional(),
+    yandexTariff: z.enum(['express', 'courier', 'cargo']).optional(),
+    kitchenAddress: z.string().trim().max(300).optional(),
+    kitchenLat: z.string().trim().regex(/^$|^-?\d{1,2}(\.\d+)?$/, "Kenglik noto'g'ri (masalan 41.311)").optional(),
+    kitchenLng: z.string().trim().regex(/^$|^-?\d{1,3}(\.\d+)?$/, "Uzunlik noto'g'ri (masalan 69.279)").optional(),
+    kitchenPhone: z.string().trim().max(30).optional(),
   }),
   product: z.object({
     name: z.string().trim().min(2, 'Taom nomini kiriting').max(80),
@@ -88,6 +96,11 @@ const upload = multer({
   },
 });
 
+/** Yandex tokenini Admin Panelda to'liq ko'rsatmaymiz */
+function maskSettings(s) {
+  return { ...s, yandexToken: s.yandexToken ? `••••${s.yandexToken.slice(-4)}` : '' };
+}
+
 const adminController = {
   schemas,
   uploadMiddleware: upload.single('file'),
@@ -142,11 +155,43 @@ const adminController = {
   },
 
   async getSettings(req, res) {
-    res.json(await Setting.getAll());
+    res.json(maskSettings(await Setting.getAll()));
   },
 
   async saveSettings(req, res) {
-    res.json(await Setting.setMany(req.body));
+    const body = { ...req.body };
+    if (body.yandexToken && body.yandexToken.startsWith('••••')) delete body.yandexToken; // o'zgarmagan (yashirilgan) token
+    const saved = await Setting.setMany(body);
+    res.json(maskSettings(saved));
+  },
+
+  /** Buyurtmani Yandex Dostavka'ga yuborish */
+  async sendToYandex(req, res) {
+    const order = await Order.findById(req.id);
+    if (!order) return res.status(404).json({ message: 'Buyurtma topilmadi' });
+    if (order.yandexClaimId && !/cancel|fail/.test(order.yandexStatus || '')) {
+      return res.status(400).json({ message: 'Bu buyurtma Yandex Dostavka\'ga allaqachon yuborilgan' });
+    }
+    try {
+      const r = await yandex.sendOrder(order);
+      await Order.setYandex(order.id, r.claimId, r.status);
+      if (['KUTILMOQDA', 'TAYYORLANMOQDA'].includes(order.status)) await changeOrderStatus(order.id, 'YOLDA');
+      return res.json({ ...(await Order.findById(order.id)), yandexPrice: r.price });
+    } catch (e) {
+      return res.status(e.status || 502).json({ message: e.message });
+    }
+  },
+
+  async yandexStatus(req, res) {
+    const order = await Order.findById(req.id);
+    if (!order?.yandexClaimId) return res.status(404).json({ message: 'Yandex buyurtmasi yo\'q' });
+    try {
+      const status = await yandex.claimStatus(order.yandexClaimId);
+      await Order.setYandex(order.id, order.yandexClaimId, status);
+      return res.json(await Order.findById(order.id));
+    } catch (e) {
+      return res.status(e.status || 502).json({ message: e.message });
+    }
   },
 
   async upload(req, res) {

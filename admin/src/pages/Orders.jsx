@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, ReceiptText, RefreshCw, Trash2, X } from 'lucide-react';
+import { Bell, BellOff, ReceiptText, RefreshCw, Trash2, Truck, X } from 'lucide-react';
 import { api, dateTime, money, STATUSES, STATUS_MAP } from '../api';
 import { isSoundReady, playSignal, unlockSound } from '../sound';
 
 const FILTERS = [{ id: 'ALL', label: 'Hammasi' }, ...STATUSES];
+const YANDEX_UZ = {
+  new: 'Yaratildi', estimating: 'Narx hisoblanmoqda', ready_for_approval: 'Tasdiq kutilmoqda', accepted: 'Tasdiqlandi', performer_lookup: 'Kuryer qidirilmoqda',
+  performer_draft: 'Kuryer qidirilmoqda', performer_found: 'Kuryer topildi', pickup_arrived: 'Kuryer oshxonada', pickuped: 'Kuryer olib ketdi',
+  delivery_arrived: 'Kuryer manzilda', delivered: 'Yetkazildi', delivered_finish: 'Yetkazildi', cancelled: 'Bekor qilindi', failed: 'Xato', estimating_failed: 'Narx hisoblanmadi',
+};
 const VARIANT = { piece: '1 dona', box: 'idishda', tray: 'laganda' };
 const delivery = (d) => (d ? new Date(d).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const POLL_MS = 5000;
@@ -76,6 +81,29 @@ export default function Orders() {
       const updated = await api.setOrderStatus(order.id, status);
       setOrders((list) => list.map((o) => (o.id === order.id ? updated : o)));
       api.stats().then(setStats).catch(() => {});
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const [sending, setSending] = useState(null);
+  const sendYandex = async (order) => {
+    if (!window.confirm(`#${order.id}-buyurtma Yandex Dostavka'ga yuborilsinmi?\nKuryer oshxonaga keladi.`)) return;
+    setSending(order.id);
+    try {
+      const updated = await api.sendYandex(order.id);
+      setOrders((list) => list.map((o) => (o.id === order.id ? updated : o)));
+      alert(`Yuborildi ✅${updated.yandexPrice ? `\nNarx: ${money(updated.yandexPrice)}` : ''}`);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSending(null);
+    }
+  };
+  const refreshYandex = async (order) => {
+    try {
+      const updated = await api.yandexStatus(order.id);
+      setOrders((list) => list.map((o) => (o.id === order.id ? updated : o)));
     } catch (err) {
       alert(err.message);
     }
@@ -162,7 +190,19 @@ export default function Orders() {
                   </ul>
                 </td>
                 <td className="nowrap"><b>{money(o.total)}</b></td>
-                <td><Location value={o.location} /></td>
+                <td>
+                  <Location value={o.location} />
+                  {[o.entrance && `podyezd ${o.entrance}`, o.floor && `qavat ${o.floor}`, o.apartment && `xonadon ${o.apartment}`, o.doorCode && `domofon ${o.doorCode}`].filter(Boolean).length > 0 && (
+                    <small>{[o.entrance && `podyezd ${o.entrance}`, o.floor && `qavat ${o.floor}`, o.apartment && `xonadon ${o.apartment}`, o.doorCode && `domofon ${o.doorCode}`].filter(Boolean).join(', ')}</small>
+                  )}
+                  {o.yandexClaimId ? (
+                    <button type="button" className="tag yandex" onClick={() => refreshYandex(o)} title="Holatni yangilash">🚕 {YANDEX_UZ[o.yandexStatus] || o.yandexStatus || 'yuborildi'} ⟳</button>
+                  ) : ['KUTILMOQDA', 'TAYYORLANMOQDA'].includes(o.status) && (
+                    <button type="button" className="btn btn-soft btn-xs yandex-btn" disabled={sending === o.id} onClick={() => sendYandex(o)}>
+                      <Truck size={14} /> {sending === o.id ? 'Yuborilmoqda...' : 'Yandex Dostavka'}
+                    </button>
+                  )}
+                </td>
                 <td>
                   {o.paymentMethod === 'card' ? (
                     <>

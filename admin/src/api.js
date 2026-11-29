@@ -51,6 +51,8 @@ export const api = {
   orders: (status = 'ALL') => request(`/orders?${new URLSearchParams({ status })}`),
   setOrderStatus: (id, status) => request(`/orders/${id}/status`, { method: 'PATCH', body: { status } }),
   deleteOrder: (id) => request(`/orders/${id}`, { method: 'DELETE' }),
+  sendYandex: (id) => request(`/orders/${id}/yandex`, { method: 'POST' }),
+  yandexStatus: (id) => request(`/orders/${id}/yandex-status`, { method: 'POST' }),
   products: resource('products'),
   stories: resource('stories'),
   settings: () => request('/settings'),

@@ -12,6 +12,13 @@ const DEFAULTS = {
   extraPrice: () => '5000',
   workStart: () => '09:00',
   workEnd: () => '21:00',
+  cashEnabled: () => 'true',
+  yandexToken: () => '',
+  yandexTariff: () => 'express',
+  kitchenAddress: () => '',
+  kitchenLat: () => '',
+  kitchenLng: () => '',
+  kitchenPhone: () => config.shop.phone || '',
 };
 
 const KEYS = Object.keys(DEFAULTS);
@@ -51,8 +58,12 @@ const Setting = {
   /** Mijozga ko'rsatiladigan to'lov ma'lumotlari */
   async payment() {
     const s = await Setting.getAll();
+    const cashEnabled = s.cashEnabled !== 'false';
+    const cardEnabled = s.cardEnabled !== 'false' && Boolean(s.cardNumber);
     return {
-      cardEnabled: s.cardEnabled !== 'false' && Boolean(s.cardNumber),
+      // Kamida bitta usul doim ochiq: ikkalasi o'chirilsa — naqd
+      cashEnabled: cashEnabled || !cardEnabled,
+      cardEnabled,
       cardNumber: s.cardNumber,
       cardHolder: s.cardHolder,
       note: s.paymentNote,

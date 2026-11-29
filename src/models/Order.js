@@ -49,6 +49,10 @@ const Order = {
     return [...ids];
   },
 
+  setYandex(id, yandexClaimId, yandexStatus) {
+    return prisma.order.update({ where: { id: Number(id) }, data: { yandexClaimId, yandexStatus }, include });
+  },
+
   remove(id) {
     return prisma.order.delete({ where: { id: Number(id) } });
   },

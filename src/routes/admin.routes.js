@@ -13,6 +13,8 @@ router.get('/analytics', a.analytics);
 router.get('/orders', a.orders);
 router.patch('/orders/:id/status', idParam, validate(a.schemas.status), a.setOrderStatus);
 router.delete('/orders/:id', idParam, a.deleteOrder);
+router.post('/orders/:id/yandex', idParam, a.sendToYandex);
+router.post('/orders/:id/yandex-status', idParam, a.yandexStatus);
 
 const resource = (name, handlers, schema) => {
   router.get(`/${name}`, handlers.list);

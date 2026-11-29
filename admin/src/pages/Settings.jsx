@@ -4,7 +4,7 @@ import Toggle from '../components/Toggle';
 import { api } from '../api';
 
 export default function Settings() {
-  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true', extraEnabled: 'false', extraName: '', extraPrice: '', workStart: '09:00', workEnd: '21:00' });
+  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true', extraEnabled: 'false', extraName: '', extraPrice: '', workStart: '09:00', workEnd: '21:00', cashEnabled: 'true', yandexToken: '', yandexTariff: 'express', kitchenAddress: '', kitchenLat: '', kitchenLng: '', kitchenPhone: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -12,7 +12,7 @@ export default function Settings() {
 
   useEffect(() => {
     api.settings()
-      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true', extraEnabled: s.extraEnabled || 'false', extraName: s.extraName || '', extraPrice: s.extraPrice || '', workStart: s.workStart || '09:00', workEnd: s.workEnd || '21:00' }))
+      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true', extraEnabled: s.extraEnabled || 'false', extraName: s.extraName || '', extraPrice: s.extraPrice || '', workStart: s.workStart || '09:00', workEnd: s.workEnd || '21:00', cashEnabled: s.cashEnabled || 'true', yandexToken: s.yandexToken || '', yandexTariff: s.yandexTariff || 'express', kitchenAddress: s.kitchenAddress || '', kitchenLat: s.kitchenLat || '', kitchenLng: s.kitchenLng || '', kitchenPhone: s.kitchenPhone || '' }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
@@ -52,6 +52,12 @@ export default function Settings() {
 
       <form className="settings-grid" onSubmit={save}>
         <div className="settings-card">
+          <h3>To'lov usullari</h3>
+          <Toggle
+            checked={form.cashEnabled !== 'false'}
+            onChange={(v) => setForm((f) => ({ ...f, cashEnabled: v ? 'true' : 'false' }))}
+            label="Naqd pul (kuryerga) — Mini App'da ko'rinsin"
+          />
           <h3><CreditCard size={18} /> To'lov kartasi</h3>
           <Toggle
             checked={form.cardEnabled !== 'false'}
@@ -101,6 +107,43 @@ export default function Settings() {
           <div className="form-field">
             <label htmlFor="s-ep">Narxi (so'm)</label>
             <input id="s-ep" inputMode="numeric" value={form.extraPrice} onChange={set('extraPrice')} placeholder="5000" disabled={loading} />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={saving || loading}>
+            <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+          </button>
+        </div>
+
+        <div className="settings-card">
+          <h3>🚕 Yandex Dostavka</h3>
+          <p className="muted">Buyurtmani bir tugma bilan Yandex Dostavka'ga yuborish. Mijozning lokatsiyasi, telefoni, podyezd, qavat, xonadon va domofon avtomatik o'tadi.</p>
+          <div className="form-field">
+            <label htmlFor="s-yt">API token (Yandex Dostavka kabineti → Integratsiya)</label>
+            <input id="s-yt" type="password" autoComplete="off" value={form.yandexToken} onChange={set('yandexToken')} placeholder="y0_AgAAAA..." disabled={loading} />
+            <small className="muted"><a href="https://dostavka.yandex.uz/account2/integration" target="_blank" rel="noreferrer">Tokenni olish</a></small>
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-tt">Tarif</label>
+            <select id="s-tt" value={form.yandexTariff} onChange={set('yandexTariff')} disabled={loading}>
+              <option value="express">Ekspress (piyoda/avto kuryer)</option>
+              <option value="courier">Kuryer</option>
+              <option value="cargo">Yuk</option>
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-ka">Oshxona manzili (kuryer shu yerdan oladi)</label>
+            <input id="s-ka" value={form.kitchenAddress} onChange={set('kitchenAddress')} placeholder="Toshkent, Chilonzor 9-kvartal, 12-uy" disabled={loading} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-kl">Oshxona koordinatalari (kenglik, uzunlik)</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input id="s-kl" value={form.kitchenLat} onChange={set('kitchenLat')} placeholder="41.2856" disabled={loading} />
+              <input value={form.kitchenLng} onChange={set('kitchenLng')} placeholder="69.2034" disabled={loading} />
+            </div>
+            <small className="muted">Google Maps'da oshxonani bosib turing — chiqqan ikki raqamni yozing.</small>
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-kp">Oshxona telefoni</label>
+            <input id="s-kp" value={form.kitchenPhone} onChange={set('kitchenPhone')} placeholder="+998 94 605 44 24" disabled={loading} />
           </div>
           <button type="submit" className="btn btn-primary" disabled={saving || loading}>
             <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}

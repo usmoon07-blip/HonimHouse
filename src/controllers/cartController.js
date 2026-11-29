@@ -29,6 +29,12 @@ const schemas = {
     location: z.string().trim().min(3, 'err.location').max(500),
     comment: z.string().trim().max(500).optional().nullable(),
     paymentMethod: z.enum(['cash', 'card']).optional().default('cash'),
+    entrance: z.string().trim().max(20).optional().nullable(),
+    floor: z.string().trim().max(20).optional().nullable(),
+    apartment: z.string().trim().max(20).optional().nullable(),
+    doorCode: z.string().trim().max(30).optional().nullable(),
+    latitude: z.number().min(-90).max(90).optional().nullable(),
+    longitude: z.number().min(-180).max(180).optional().nullable(),
   }),
   review: z.object({
     productId: z.number().int().positive().optional().nullable(),
@@ -100,7 +106,10 @@ const cartController = {
   },
 
   async createOrder(req, res) {
-    const { items, addExtra, deliveryAt, customerName, phone, location, comment, paymentMethod } = req.body;
+    const { items, addExtra, deliveryAt, customerName, phone, location, comment, paymentMethod, entrance, floor, apartment, doorCode } = req.body;
+    let { latitude, longitude } = req.body;
+    const m = String(location).match(/[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    if ((latitude == null || longitude == null) && m) { latitude = Number(m[1]); longitude = Number(m[2]); }
     const products = await Product.findManyActive(items.map((i) => i.productId));
     const byId = new Map(products.map((p) => [p.id, p]));
     if (items.some((i) => !byId.has(i.productId))) {
@@ -138,7 +147,9 @@ const cartController = {
     const total = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
     const pay = await Setting.payment();
-    const method = paymentMethod === 'card' && pay.cardEnabled ? 'card' : 'cash';
+    let method = paymentMethod === 'card' ? 'card' : 'cash';
+    if (method === 'card' && !pay.cardEnabled) method = 'cash';
+    if (method === 'cash' && !pay.cashEnabled && pay.cardEnabled) method = 'card';
 
     await User.updateProfile(req.user.id, { name: customerName, phone });
     const order = await Order.create({
@@ -149,6 +160,12 @@ const cartController = {
       phone,
       location,
       deliveryAt: when,
+      latitude: latitude ?? null,
+      longitude: longitude ?? null,
+      entrance: entrance || null,
+      floor: floor || null,
+      apartment: apartment || null,
+      doorCode: doorCode || null,
       comment: comment || null,
       paymentMethod: method,
     });
