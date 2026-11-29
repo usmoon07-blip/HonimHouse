@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, ReceiptText, RefreshCw, Trash2, Truck, X } from 'lucide-react';
 import { api, dateTime, money, STATUSES, STATUS_MAP } from '../api';
 import { isSoundReady, playSignal, unlockSound } from '../sound';
+import YandexGoModal from '../components/YandexGoModal';
+import { courierNote, hasCoords, isTouchDevice, yandexGo, yandexMaps, yandexNavi } from '../maps';
 
 const FILTERS = [{ id: 'ALL', label: 'Hammasi' }, ...STATUSES];
 const YANDEX_UZ = {
@@ -87,6 +89,17 @@ export default function Orders() {
   };
 
   const [sending, setSending] = useState(null);
+  const [goOrder, setGoOrder] = useState(null);
+  const [yandexApi, setYandexApi] = useState(false);
+  useEffect(() => { api.settings().then((st) => setYandexApi(Boolean(st.yandexToken))).catch(() => {}); }, []);
+  const openYandexGo = (order) => {
+    const url = yandexGo(order);
+    if (!url) return;
+    if (isTouchDevice()) {
+      navigator.clipboard?.writeText(courierNote(order)).catch(() => {});
+      window.location.href = url;
+    } else setGoOrder(order);
+  };
   const sendYandex = async (order) => {
     if (!window.confirm(`#${order.id}-buyurtma Yandex Dostavka'ga yuborilsinmi?\nKuryer oshxonaga keladi.`)) return;
     setSending(order.id);
@@ -195,11 +208,20 @@ export default function Orders() {
                   {[o.entrance && `podyezd ${o.entrance}`, o.floor && `qavat ${o.floor}`, o.apartment && `xonadon ${o.apartment}`, o.doorCode && `domofon ${o.doorCode}`].filter(Boolean).length > 0 && (
                     <small>{[o.entrance && `podyezd ${o.entrance}`, o.floor && `qavat ${o.floor}`, o.apartment && `xonadon ${o.apartment}`, o.doorCode && `domofon ${o.doorCode}`].filter(Boolean).join(', ')}</small>
                   )}
+                  <div className="map-links">
+                    {hasCoords(o) ? (
+                      <button type="button" className="btn btn-ygo btn-xs" onClick={() => openYandexGo(o)}>🚕 Yandex Go</button>
+                    ) : (
+                      <span className="warn-pill" title="Bot mijozdan lokatsiya so'radi. Yuborsa, shu yerda paydo bo'ladi">⚠️ Lokatsiya yo'q</span>
+                    )}
+                    <a className="btn btn-outline btn-xs" href={yandexMaps(o)} target="_blank" rel="noreferrer">🗺 Maps</a>
+                    {hasCoords(o) && <a className="btn btn-outline btn-xs" href={yandexNavi(o)}>🧭 Navigator</a>}
+                  </div>
                   {o.yandexClaimId ? (
                     <button type="button" className="tag yandex" onClick={() => refreshYandex(o)} title="Holatni yangilash">🚕 {YANDEX_UZ[o.yandexStatus] || o.yandexStatus || 'yuborildi'} ⟳</button>
-                  ) : ['KUTILMOQDA', 'TAYYORLANMOQDA'].includes(o.status) && (
+                  ) : yandexApi && hasCoords(o) && ['KUTILMOQDA', 'TAYYORLANMOQDA'].includes(o.status) && (
                     <button type="button" className="btn btn-soft btn-xs yandex-btn" disabled={sending === o.id} onClick={() => sendYandex(o)}>
-                      <Truck size={14} /> {sending === o.id ? 'Yuborilmoqda...' : 'Yandex Dostavka'}
+                      <Truck size={14} /> {sending === o.id ? 'Yuborilmoqda...' : 'Yandex API orqali'}
                     </button>
                   )}
                 </td>
@@ -229,6 +251,8 @@ export default function Orders() {
           </tbody>
         </table>
       </div>
+
+      {goOrder && <YandexGoModal order={goOrder} onClose={() => setGoOrder(null)} />}
 
       {receipt && (
         <div className="modal-backdrop" onMouseDown={() => setReceipt(null)}>

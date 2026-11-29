@@ -44,6 +44,7 @@ function registerBotRoutes(bot) {
   bot.callbackQuery(/^ord:(KUTILMOQDA|TAYYORLANMOQDA|YOLDA|YETKAZILDI|BEKOR_QILINDI):(\d+)$/, botController.ownerOrderAction);
   bot.callbackQuery(/^yx:(\d+)$/, botController.ownerYandex);
   bot.on('message:contact', botController.contact);
+  bot.on('message:location', botController.location);
   bot.on(['message:photo', 'message:document'], botController.receiptPhoto);
   bot.on('message:text', botController.textMessage);
 }

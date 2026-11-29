@@ -49,6 +49,21 @@ const Order = {
     return [...ids];
   },
 
+  /** Mijozning so'nggi 24 soatdagi lokatsiyasiz faol buyurtmasi */
+  latestWithoutCoords(userId) {
+    return prisma.order.findFirst({
+      where: { userId, latitude: null, status: { in: ['KUTILMOQDA', 'TAYYORLANMOQDA', 'YOLDA'] }, createdAt: { gte: new Date(Date.now() - 86400000) } },
+      orderBy: { createdAt: 'desc' },
+    });
+  },
+
+  async setCoords(id, latitude, longitude) {
+    const o = await prisma.order.findUnique({ where: { id: Number(id) } });
+    const link = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+    const location = [String(o.location || '').split(' | ').filter((p) => !p.startsWith('http')).join(' | '), link].filter(Boolean).join(' | ');
+    return prisma.order.update({ where: { id: Number(id) }, data: { latitude, longitude, location }, include });
+  },
+
   setYandex(id, yandexClaimId, yandexStatus) {
     return prisma.order.update({ where: { id: Number(id) }, data: { yandexClaimId, yandexStatus }, include });
   },

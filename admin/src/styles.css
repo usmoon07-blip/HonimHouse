@@ -396,3 +396,16 @@ tr.fresh { animation: freshRow 2.5s ease-out 3; }
 .yandex-btn { margin-top: 6px; }
 .tag.yandex { display: inline-flex; margin-top: 6px; background: #FFF4CC; color: #7A5A00; font-weight: 800; border-radius: 99px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
 .form-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+/* Yandex Go (YaTT'siz): QR oynasi va tugmalar */
+.map-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.btn-ygo { background: #FFDD2D; color: #141414; box-shadow: 0 4px 10px rgba(255, 196, 0, .35); }
+.warn-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px; background: #FFF1D6; color: #9A6A00; font-size: 12px; font-weight: 800; }
+.ygo { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 640px) { .ygo { grid-template-columns: 1fr; } }
+.ygo__qr { width: 220px; height: 220px; border-radius: 16px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+.ygo__qr img { width: 200px; height: 200px; }
+.ygo__info ol { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 4px; }
+.ygo__coords { font-weight: 800; color: var(--mauve-dark); margin-bottom: 8px; }
+.ygo__note { white-space: pre-wrap; background: var(--soft); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 13px; margin: 0 0 10px; }
+.ygo__actions { display: flex; flex-wrap: wrap; gap: 8px; }

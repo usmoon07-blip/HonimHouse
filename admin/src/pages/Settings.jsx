@@ -114,8 +114,8 @@ export default function Settings() {
         </div>
 
         <div className="settings-card">
-          <h3>🚕 Yandex Dostavka</h3>
-          <p className="muted">Buyurtmani bir tugma bilan Yandex Dostavka'ga yuborish. Mijozning lokatsiyasi, telefoni, podyezd, qavat, xonadon va domofon avtomatik o'tadi.</p>
+          <h3>🚕 Yandex Dostavka API (ixtiyoriy)</h3>
+          <p className="muted"><b>Shart emas:</b> buyurtmalardagi «🚕 Yandex Go» tugmasi YaTT va tokensiz ishlaydi — Yandex Go «Dostavka»ni mijoz lokatsiyasi bilan ochadi. Bu bo'lim faqat YaTT/yuridik shaxs Yandex Dostavka shartnomasi bo'lsa — buyurtmani to'liq avtomatik yuborish uchun.</p>
           <div className="form-field">
             <label htmlFor="s-yt">API token (Yandex Dostavka kabineti → Integratsiya)</label>
             <input id="s-yt" type="password" autoComplete="off" value={form.yandexToken} onChange={set('yandexToken')} placeholder="y0_AgAAAA..." disabled={loading} />

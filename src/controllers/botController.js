@@ -8,6 +8,7 @@ const Upload = require('../models/Upload');
 const { money, escapeHtml } = require('../utils/format');
 const { t, normalizeLang } = require('../utils/i18n');
 const { variantLabel, formatDelivery } = require('../utils/menu');
+const { yandexGoUrl, yandexMapsUrl, hasCoords } = require('../utils/maps');
 
 const LANG_BUTTONS = [['uz', "🇺🇿 O'zbekcha"], ['ru', '🇷🇺 Русский'], ['en', '🇬🇧 English']];
 
@@ -31,16 +32,26 @@ const STATUS_UZ = {
   BEKOR_QILINDI: 'Bekor qilindi',
 };
 
-function ownerButtons(order) {
-  const steps = NEXT_STEPS[order.status] || [];
-  if (!steps.length) return undefined;
+function ownerButtons(order, { yandexApi = false } = {}) {
   const kb = new InlineKeyboard();
+  const go = yandexGoUrl(order);
+  const map = yandexMapsUrl(order);
+  if (go) kb.url('🚕 Yandex Go — dostavka', go);
+  if (map) kb.url('🗺 Yandex Maps', map);
+  if (go || map) kb.row();
+  const steps = NEXT_STEPS[order.status] || [];
   steps.forEach(([label, status]) => {
     if (status === 'YANDEX') {
-      if (!order.yandexClaimId) kb.text('🚕 Yandex Dostavka', `yx:${order.id}`).row();
+      if (yandexApi && !order.yandexClaimId && hasCoords(order)) kb.text('🚕 Yandex API orqali yuborish', `yx:${order.id}`).row();
     } else kb.text(label, `ord:${status}:${order.id}`);
   });
-  return kb;
+  return kb.inline_keyboard.flat().length ? kb : undefined;
+}
+
+/** Yandex API (token) sozlanganmi */
+async function yandexApiEnabled() {
+  const s = await Setting.getAll();
+  return Boolean(s.yandexToken);
 }
 
 function appKeyboard(lang) {
@@ -137,7 +148,7 @@ function ownerOrderText(order, title) {
     `Jami: <b>${money(order.total)}</b>`,
     `To'lov: ${order.paymentMethod === 'card' ? "Karta orqali o'tkazma" : 'Naqd (kuryerga)'}`,
     `Yetkazish vaqti: <b>${formatDelivery(order.deliveryAt)}</b>`,
-    `Manzil: ${locationText(order.location)}`,
+    `Manzil: ${locationText(order.location)}${hasCoords(order) ? '' : ' ⚠️ <i>lokatsiya yo\'q — mijozdan so\'raldi</i>'}`,
     [order.entrance && `podyezd ${escapeHtml(order.entrance)}`, order.floor && `qavat ${escapeHtml(order.floor)}`, order.apartment && `xonadon ${escapeHtml(order.apartment)}`, order.doorCode && `domofon ${escapeHtml(order.doorCode)}`].filter(Boolean).join(', '),
     order.yandexClaimId ? `Yandex Dostavka: ${escapeHtml(order.yandexStatus || 'yuborildi')}` : '',
     order.comment ? `Izoh: ${escapeHtml(order.comment)}` : '',
@@ -288,7 +299,7 @@ const botController = {
     const msg = ctx.callbackQuery.message;
     const title = msg?.caption != null ? 'Chek keldi — buyurtma' : 'Yangi buyurtma';
     const text = ownerOrderText(order, title);
-    const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(order) };
+    const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(order, { yandexApi: await yandexApiEnabled() }) };
     const edit = msg?.caption != null
       ? ctx.editMessageCaption({ caption: text, ...extra })
       : ctx.editMessageText(text, { ...extra, link_preview_options: { is_disabled: true } });
@@ -311,11 +322,25 @@ const botController = {
       const msg = ctx.callbackQuery.message;
       const fresh = await Order.findById(id);
       const text = ownerOrderText(fresh || updated, msg?.caption != null ? 'Chek keldi — buyurtma' : 'Yangi buyurtma');
-      const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(fresh || updated) };
+      const extra = { parse_mode: 'HTML', reply_markup: ownerButtons(fresh || updated, { yandexApi: await yandexApiEnabled() }) };
       return (msg?.caption != null ? ctx.editMessageCaption({ caption: text, ...extra }) : ctx.editMessageText(text, { ...extra, link_preview_options: { is_disabled: true } })).catch(() => {});
     } catch (e) {
       return ctx.answerCallbackQuery({ text: e.message.slice(0, 190), show_alert: true });
     }
+  },
+
+  /** Mijoz lokatsiya yuborsa — oxirgi lokatsiyasiz buyurtmaga biriktiriladi */
+  async location(ctx) {
+    const loc = ctx.message?.location;
+    const user = await User.findByTelegramId(ctx.from.id);
+    const lang = langOf(user, ctx.from);
+    const order = user && (await Order.latestWithoutCoords(user.id));
+    if (!loc || !order) return ctx.reply(t(lang, 'noPendingLocation'), { reply_markup: { remove_keyboard: true } });
+    const updated = await Order.setCoords(order.id, loc.latitude, loc.longitude);
+    await ctx.reply(t(lang, 'locationSaved', { id: order.id }), { reply_markup: { remove_keyboard: true } });
+    await toOwner(ownerOrderText(updated, '📍 Lokatsiya keldi — buyurtma'), { reply_markup: ownerButtons(updated, { yandexApi: await yandexApiEnabled() }) });
+    if (config.bot.ownerId) await bot.api.sendLocation(config.bot.ownerId, loc.latitude, loc.longitude).catch(() => {});
+    return undefined;
   },
 
   async fallback(ctx) {
@@ -366,7 +391,14 @@ async function notifyOrderCreated(order) {
   await bot.api.sendMessage(order.user.telegramId, lines.join('\n'), {
     parse_mode: 'HTML', link_preview_options: { is_disabled: true },
   }).catch((e) => console.error('Mijozga xabar yuborilmadi:', e.message));
-  await toOwner(ownerOrderText(order, 'Yangi buyurtma'), { reply_markup: ownerButtons(order) });
+  await toOwner(ownerOrderText(order, 'Yangi buyurtma'), { reply_markup: ownerButtons(order, { yandexApi: await yandexApiEnabled() }) });
+  if (hasCoords(order) && config.bot.ownerId) {
+    await bot.api.sendLocation(config.bot.ownerId, order.latitude, order.longitude).catch(() => {});
+  } else if (!hasCoords(order)) {
+    await bot.api.sendMessage(order.user.telegramId, t(lang, 'askLocation', { id: order.id }), {
+      reply_markup: new Keyboard().requestLocation(t(lang, 'sendLocationBtn')).resized().oneTime(),
+    }).catch(() => {});
+  }
 }
 
 /** Chek qabul qilinganda mijozga tasdiq, egasiga chek rasmi tugmalar bilan */
@@ -376,10 +408,10 @@ async function notifyReceiptReceived(order, imageBuffer) {
   await bot.api.sendMessage(order.user.telegramId, t(lang, 'receiptReceived', { id: order.id })).catch(() => {});
   if (!config.bot.ownerId) return;
   const caption = `${ownerOrderText(order, 'Chek keldi — buyurtma')}\n\nSummani tekshiring va tasdiqlang`;
-  const opts = { caption: caption.slice(0, 1024), parse_mode: 'HTML', reply_markup: ownerButtons(order) };
+  const opts = { caption: caption.slice(0, 1024), parse_mode: 'HTML', reply_markup: ownerButtons(order, { yandexApi: await yandexApiEnabled() }) };
   try {
     if (imageBuffer) await bot.api.sendPhoto(config.bot.ownerId, new InputFile(imageBuffer, 'chek.jpg'), opts);
-    else await toOwner(caption, { reply_markup: ownerButtons(order) });
+    else await toOwner(caption, { reply_markup: ownerButtons(order, { yandexApi: await yandexApiEnabled() }) });
   } catch (e) {
     console.warn('Egaga chek yuborilmadi (egasi botga /start bosganmi?):', e.message);
   }
