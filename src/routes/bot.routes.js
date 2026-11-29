@@ -4,31 +4,31 @@ const { t } = require('../utils/i18n');
 
 /** Bo'sh chatda («Boshlash» dan oldin) ko'rinadigan kutib olish matni (512 belgigacha) */
 const DESCRIPTION = {
-  uz: `${config.shop.name} — milliy taom honimni uyingizgacha yetkazib beramiz.\n\n`
-    + "Kartoshkali, go'shtli, go'sht-kartoshkali va hasibli honim — 1 donadan laganigacha.\n"
-    + 'Buyurtma asosida tayyorlanadi: kamida 2 soat oldin buyurtma bering.\n'
-    + 'Bir necha bosishda buyurtma bering.\n'
-    + 'Savollaringizga operator javob beradi.\n\n'
-    + "«Boshlash» tugmasini bosing va sevimli honimingizni tanlang.",
-  ru: `${config.shop.name} — доставим национальное блюдо ханум к вам домой.\n\n`
-    + 'Картофельный, мясной, мясо-картофельный и с хасыпом — от 1 штуки до ляган.\n'
-    + 'Готовим под заказ: заказывайте минимум за 2 часа.\n'
-    + 'Заказ в несколько касаний.\n'
-    + 'Оператор ответит на ваши вопросы.\n\n'
-    + 'Нажмите «Старт» и выберите свой ханум.',
-  en: `${config.shop.name} — we deliver the national dish khanum to your home.\n\n`
-    + 'Potato, meat, meat-and-potato and hasib khanum — from 1 piece to a full platter.\n'
-    + 'Made to order: please order at least 2 hours ahead.\n'
-    + 'Order in just a few taps.\n'
-    + 'Our operator will answer your questions.\n\n'
-    + 'Tap «Start» and choose your khanum.',
+  uz: "Assalomu alaykum! 👋 Honim House'ga xush kelibsiz! 🏡\n\n"
+    + "🥟 Bu yerda uy ta'mida, mehr bilan tayyorlangan honim va mantilarni bir necha bosishda buyurtma qilasiz.\n\n"
+    + "🛵 Issiqqina holda eshigingizgacha yetkazamiz\n"
+    + "⏰ Buyurtmani kamida 2 soat oldin bering\n"
+    + "💬 Savollaringizga shu yerning o'zida javob beramiz\n\n"
+    + "👇 «Boshlash» tugmasini bosing — dasturxoningizga uy ta'mini olib kelamiz! 💜",
+  ru: 'Здравствуйте! 👋 Добро пожаловать в Honim House! 🏡\n\n'
+    + '🥟 Здесь вы в пару касаний закажете ханум и манты — домашний вкус, приготовленный с любовью.\n\n'
+    + '🛵 Доставим горячими прямо к двери\n'
+    + '⏰ Оформляйте заказ минимум за 2 часа\n'
+    + '💬 Ответим на ваши вопросы прямо здесь\n\n'
+    + '👇 Нажмите «Старт» — принесём домашний вкус на ваш стол! 💜',
+  en: 'Hello! 👋 Welcome to Honim House! 🏡\n\n'
+    + '🥟 Order khanum and manti — homemade taste, made with love — in just a few taps.\n\n'
+    + '🛵 Delivered hot right to your door\n'
+    + '⏰ Please order at least 2 hours ahead\n'
+    + '💬 We answer your questions right here\n\n'
+    + '👇 Tap «Start» — we will bring homemade taste to your table! 💜',
 };
 
 /** Bot profilida ko'rinadigan qisqa tavsif (120 belgigacha) */
 const SHORT_DESCRIPTION = {
-  uz: `${config.shop.name} — milliy taom honimni tezkor yetkazib berish.`,
-  ru: `${config.shop.name} — быстрая доставка национального блюда ханум.`,
-  en: `${config.shop.name} — fast delivery of the national dish khanum.`,
+  uz: "🥟 Honim House — uy ta'mi, mehr bilan! 🏡 Honim va mantini uyingizgacha yetkazamiz.",
+  ru: '🥟 Honim House — домашний вкус, с любовью! 🏡 Доставим ханум и манты к вам домой.',
+  en: '🥟 Honim House — homemade taste, made with love! 🏡 Khanum and manti delivered home.',
 };
 
 const ALLOWED_UPDATES = ['message', 'callback_query'];
