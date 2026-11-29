@@ -59,7 +59,8 @@ const Setting = {
   async payment() {
     const s = await Setting.getAll();
     const cashEnabled = s.cashEnabled !== 'false';
-    const cardEnabled = s.cardEnabled !== 'false' && Boolean(s.cardNumber);
+    // Karta raqami hali kiritilmagan bo'lsa ham karta tanlovi ko'rinadi (operator rekvizitni yuboradi)
+    const cardEnabled = s.cardEnabled !== 'false';
     return {
       // Kamida bitta usul doim ochiq: ikkalasi o'chirilsa — naqd
       cashEnabled: cashEnabled || !cardEnabled,

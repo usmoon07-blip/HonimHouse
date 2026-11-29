@@ -228,17 +228,22 @@ export default function Cart() {
         <input className="input" placeholder={t('comment')} value={comment} onChange={(e) => setComment(e.target.value)} />
       </section>
 
-      {cardEnabled && cashEnabled && (
+      {(cardEnabled || cashEnabled) && (
         <section className="form-card">
           <h3>{t('payMethod')}</h3>
           <div className="pay-methods">
-            <button type="button" className={method === 'cash' ? 'on' : ''} onClick={() => setMethod('cash')}>
-              <b>{t('cash')}</b><small>{t('cashSub')}</small>
-            </button>
-            <button type="button" className={method === 'card' ? 'on' : ''} onClick={() => setMethod('card')}>
-              <b>{t('card')}</b><small>{t('cardSub')}</small>
-            </button>
+            {cashEnabled && (
+              <button type="button" className={method === 'cash' ? 'on' : ''} onClick={() => setMethod('cash')}>
+                <span className="pay-ico">💵</span><b>{t('cash')}</b><small>{t('cashSub')}</small>
+              </button>
+            )}
+            {cardEnabled && (
+              <button type="button" className={method === 'card' ? 'on' : ''} onClick={() => setMethod('card')}>
+                <span className="pay-ico">💳</span><b>{t('card')}</b><small>{t('cardSub')}</small>
+              </button>
+            )}
           </div>
+          {method === 'card' && <p className="made-note">{t('cardNote')}</p>}
         </section>
       )}
 
