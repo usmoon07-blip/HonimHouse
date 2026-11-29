@@ -79,15 +79,39 @@ async function startNgrok() {
   const token = readEnvValue('NGROK_AUTHTOKEN');
   if (!token) return null;
   const domain = readEnvValue('NGROK_DOMAIN').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const ngrok = require('@ngrok/ngrok');
+  const open = async (opts) => (await ngrok.forward({ addr: 5173, authtoken: token, ...opts })).url();
+  log('ngrok tunnel ishga tushirilmoqda...');
   try {
-    log('ngrok tunnel ishga tushirilmoqda...');
-    const ngrok = require('@ngrok/ngrok');
-    const listener = await ngrok.forward({ addr: 5173, authtoken: token, ...(domain ? { domain } : {}) });
-    return listener.url();
+    if (domain) return await open({ domain });
+  } catch (err) {
+    console.warn(`\nngrok domeni (${domain}) ishlamadi: ${err.message}. Domensiz urinib ko'ramiz...`);
+  }
+  try {
+    const url = await open({});
+    // Bepul akkauntning doimiy domeni: keyingi safarlar uchun eslab qolamiz
+    setEnvValue('NGROK_DOMAIN', url.replace(/^https?:\/\//, ''));
+    return url;
   } catch (err) {
     console.warn(`\nngrok ishlamadi: ${err.message}`);
     return null;
   }
+}
+
+function botFatherHint(url) {
+  const text = [
+    'MINI APP MANZILI',
+    '================',
+    url,
+    '',
+    "Chatlar ro'yxatida «Open» tugmasi chiqishi uchun (bir marta):",
+    '1) https://t.me/BotFather ni oching',
+    '2) /mybots -> @honim_house_bot -> Bot Settings -> Configure Mini App -> Enable Mini App',
+    `3) Manzil so'ralganda shuni yuboring: ${url}`,
+    '',
+  ].join('\r\n');
+  try { fs.writeFileSync(path.join(ROOT, 'MINI-APP-MANZILI.txt'), text); } catch { /* */ }
+  console.log(`\n${'='.repeat(60)}\n${text.replace(/\r/g, '')}${'='.repeat(60)}`);
 }
 
 /** Cloudflare quick tunnel: ro'yxatdan o'tish va token kerak emas */
@@ -125,6 +149,7 @@ async function startTunnel() {
   }
   setEnvValue('WEBAPP_URL', url);
   log(`Mini App manzili .env ga yozildi: ${url}`);
+  botFatherHint(url);
   return url;
 }
 
