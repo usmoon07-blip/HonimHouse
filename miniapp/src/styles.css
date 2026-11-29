@@ -470,7 +470,7 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* ============ Yuqori panel: kobalt fon + to'xtovsiz suzib turadigan naqsh ============ */
 .app-top { position: sticky; top: 0; z-index: 30; overflow: hidden; background: #142A70; border-radius: 0 0 28px 28px; box-shadow: 0 10px 26px rgba(20, 42, 112, .28); backdrop-filter: none; margin-bottom: 8px; }
-.app-top-bg { position: absolute; inset: 0; background: url('/band.jpg') repeat-x center 50% / 435px 400px; }
+.app-top-bg { position: absolute; inset: 0; background: url('/band.jpg') repeat-x center 50% / 431px 400px; }
 .app-top-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 42, 112, .82) 0%, rgba(20, 42, 112, .62) 55%, rgba(20, 42, 112, .78) 100%); }
 .app-top-row { position: relative; z-index: 1; padding: 12px 16px 16px; }
 .app-top-logo img { width: 52px; height: 52px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
