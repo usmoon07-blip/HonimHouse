@@ -469,10 +469,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .toast { top: calc(74px + var(--tg-top)); }
 
 /* ============ Yuqori panel: kobalt fon + to'xtovsiz suzib turadigan naqsh ============ */
-.app-top { position: sticky; top: 0; z-index: 30; overflow: hidden; background: #142A70; border-radius: 0 0 28px 28px; box-shadow: 0 10px 26px rgba(20, 42, 112, .28); backdrop-filter: none; margin-bottom: 8px; }
-.app-top-bg { position: absolute; inset: 0; background: url('/band.jpg') repeat-x 0 50% / 435px 400px; animation: bandMove 38s linear infinite; will-change: background-position; }
+.app-top { position: sticky; top: 0; z-index: 30; overflow: hidden; background: #142A70; border-radius: 0 0 28px 28px; box-shadow: 0 10px 26px rgba(20, 42, 112, .28); backdrop-filter: none; margin-bottom: 0; }
+.app-top-bg { position: absolute; inset: 0; background: url('/band.jpg') repeat-x center 50% / 435px 400px; }
 .app-top-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 42, 112, .82) 0%, rgba(20, 42, 112, .62) 55%, rgba(20, 42, 112, .78) 100%); }
-@keyframes bandMove { from { background-position-x: 0; } to { background-position-x: -435px; } }
 .app-top-row { position: relative; z-index: 1; padding: 12px 16px 16px; }
 .app-top-logo img { width: 52px; height: 52px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
 .app-top-title { align-items: center; text-align: center; }
@@ -480,4 +479,17 @@ h1, h2, h3, h4, p { margin: 0; }
 .app-top-title b { color: #fff; font-size: 25px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .app-top-btn { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); color: #fff; backdrop-filter: blur(6px); width: 48px; height: 48px; border-radius: 16px; }
 .app-top-btn .dot-badge { border-color: #142A70; }
-@media (prefers-reduced-motion: reduce) { .app-top-bg { animation: none; } }
+
+
+/* ============ Lenta: «Mehr bilan tayyorlangan» + logo, to'xtovsiz suzib turadi ============ */
+.ribbon { position: relative; overflow: hidden; margin: 12px 12px 6px; border-radius: 14px; background: var(--sun); box-shadow: 0 6px 16px rgba(199, 127, 38, .25); border-top: 2px dashed rgba(20, 42, 112, .25); border-bottom: 2px dashed rgba(20, 42, 112, .25); }
+.ribbon::before, .ribbon::after { content: ''; position: absolute; top: 0; bottom: 0; width: 28px; z-index: 1; pointer-events: none; }
+.ribbon::before { left: 0; background: linear-gradient(90deg, var(--sun), transparent); }
+.ribbon::after { right: 0; background: linear-gradient(270deg, var(--sun), transparent); }
+.ribbon-track { display: flex; width: max-content; animation: ribbonMove 30s linear infinite; }
+.ribbon-group { display: flex; }
+.ribbon-item { display: inline-flex; align-items: center; gap: 8px; padding: 7px 18px; white-space: nowrap; }
+.ribbon-item img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.ribbon-item b { font-size: 13px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; color: var(--primary-dark); }
+@keyframes ribbonMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ribbon-track { animation-duration: 90s; } }
