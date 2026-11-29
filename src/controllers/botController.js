@@ -261,7 +261,7 @@ const botController = {
     const phone = contact.phone_number.startsWith('+') ? contact.phone_number : `+${contact.phone_number}`;
     await User.setPhone(user.id, phone);
     await ctx.reply(t(lang, 'phoneSaved'), { reply_markup: { remove_keyboard: true } });
-    if (config.webAppIsHttps) await ctx.reply('', { reply_markup: appKeyboard(lang) });
+    if (config.webAppIsHttps) await ctx.reply(t(lang, 'openApp') + ' 👇', { reply_markup: appKeyboard(lang) });
     return undefined;
   },
 
