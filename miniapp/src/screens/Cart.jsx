@@ -120,9 +120,11 @@ export default function Cart() {
         {done.paymentMethod === 'card' && (
           <PaymentPanel order={done} onUploaded={(o) => { setDone(o); toast(t('receiptToast')); setTimeout(closeApp, 1500); }} />
         )}
-        <button type="button" className="btn btn-soft btn-block" onClick={() => { setDone(null); setTab('home'); }}>
-          {done.paymentMethod === 'card' && !done.receiptUrl ? t('payLater') : t('toHome')}
-        </button>
+        {!(done.paymentMethod === 'card' && !done.receiptUrl) && (
+          <button type="button" className="btn btn-soft btn-block" onClick={() => { setDone(null); setTab('home'); }}>
+            {t('toHome')}
+          </button>
+        )}
       </div>
     );
   }
