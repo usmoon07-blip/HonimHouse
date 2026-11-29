@@ -488,9 +488,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .ribbon::after { right: 0; background: linear-gradient(270deg, var(--primary-dark), transparent); }
 .ribbon-track { display: flex; width: max-content; animation: ribbonMove 34s linear infinite; }
 .ribbon-group { display: flex; }
-.ribbon-item { display: inline-flex; align-items: center; gap: 7px; padding: 5px 16px; white-space: nowrap; }
+.ribbon-item { display: inline-flex; align-items: center; gap: 14px; padding: 5px 7px; white-space: nowrap; }
 .ribbon-item img { width: 16px; height: 16px; border-radius: 50%; }
-.ribbon-item b { font-size: 10.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--sun); }
+.ribbon-item b { margin-right: -2px; font-size: 10.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--sun); }
 @keyframes ribbonMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ribbon-track { animation-duration: 90s; } }
 
