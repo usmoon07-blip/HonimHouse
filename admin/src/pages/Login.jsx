@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { api, auth } from '../api/client.js';
+import { useState } from 'react';
+import { LoaderCircle, LogIn } from 'lucide-react';
+import { api, auth } from '../api';
 
 export default function Login({ onSuccess }) {
   const [password, setPassword] = useState('');
@@ -8,11 +9,11 @@ export default function Login({ onSuccess }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    setLoading(true);
     try {
-      await api.login(password);
-      auth.set(password);
+      const { token } = await api.login(password);
+      auth.set(token);
       onSuccess();
     } catch (err) {
       setError(err.message);
@@ -24,20 +25,13 @@ export default function Login({ onSuccess }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <div className="login-logo">🍕</div>
-        <h1>Admin Panel</h1>
-        <p className="muted">Davom etish uchun parolni kiriting</p>
-        <input
-          className="input"
-          type="password"
-          placeholder="Parol"
-          autoFocus
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {error && <p className="error">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={loading || !password}>
-          {loading ? 'Tekshirilmoqda...' : 'Kirish'}
+        <span className="brand-logo big"><img src="/logo.png" alt="Honim House" /></span>
+        <h1>Honim House</h1>
+        <p className="muted">Admin Panelga kirish</p>
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoFocus />
+        {error && <div className="error-text">{error}</div>}
+        <button type="submit" className="btn btn-primary" disabled={loading || !password}>
+          {loading ? <LoaderCircle size={18} className="spin" /> : <LogIn size={18} />} Kirish
         </button>
       </form>
     </div>

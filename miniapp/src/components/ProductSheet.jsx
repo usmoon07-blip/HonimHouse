@@ -1,84 +1,97 @@
-import React, { useEffect, useState } from 'react';
-import { useCart } from '../context/CartContext.jsx';
-import { formatSum, haptic } from '../telegram.js';
+import { useEffect, useRef, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import BottomSheet from './BottomSheet.jsx';
+import Img from './Img.jsx';
+import Stars from './Stars.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { api } from '../lib/api.js';
+import { dateTime } from '../lib/format.js';
 
-export default function ProductSheet({ product, onClose }) {
-  const { add } = useCart();
+export function ReviewItem({ review, showProduct = false }) {
+  const { loc, lang } = useStore();
+  const productName = loc({ name: review.productName, nameRu: review.productNameRu, nameEn: review.productNameEn }, 'name');
+  return (
+    <div className="review">
+      <div className="review-head">
+        <span className="avatar sm">{(review.author || '?').charAt(0).toUpperCase()}</span>
+        <div>
+          <b>{review.author}</b>
+          <small>{showProduct && productName ? `${productName} · ` : ''}{dateTime(review.createdAt, lang).split(',')[0]}</small>
+        </div>
+        <Stars value={review.rating} size={13} />
+      </div>
+      <p>{review.text}</p>
+    </div>
+  );
+}
+
+export default function ProductSheet() {
+  const { productId, openProduct, productMap, addToCart, t, loc, money } = useStore();
+  const product = productMap.get(productId);
   const [qty, setQty] = useState(1);
-  const [visible, setVisible] = useState(false);
-  const [current, setCurrent] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const sheetRef = useRef(null);
 
   useEffect(() => {
-    if (product) {
-      setCurrent(product);
-      setQty(1);
-      requestAnimationFrame(() => setVisible(true));
-      document.body.style.overflow = 'hidden';
-    } else {
-      setVisible(false);
-      document.body.style.overflow = '';
-    }
-  }, [product]);
+    if (!productId) return;
+    api.productReviews(productId).then(setReviews).catch(() => setReviews([]));
+  }, [productId]);
 
-  if (!current) return null;
-
-  const close = () => {
-    setVisible(false);
-    setTimeout(() => {
-      setCurrent(null);
-      onClose();
-    }, 250);
-  };
-
-  const addToCart = () => {
-    add(current, qty);
-    haptic('medium');
-    close();
-  };
+  if (!product) return null;
+  const ingredients = loc(product, 'ingredients') || [];
+  const discount = product.oldPrice > product.newPrice;
 
   return (
-    <div className={visible ? 'sheet-backdrop show' : 'sheet-backdrop'} onClick={close}>
-      <div className={visible ? 'sheet show' : 'sheet'} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
-        <button className="sheet-close" onClick={close}>
-          ✕
+    <BottomSheet
+      ref={sheetRef}
+      onClose={() => openProduct(null)}
+      title={loc(product, 'name')}
+      hero={(
+        <div className="sheet-hero">
+          <div className="sheet-hero-bg" aria-hidden />
+          <Img src={product.imageUrl} alt={loc(product, 'name')} className="sheet-pizza" eager />
+        </div>
+      )}
+      footer={(close) => (
+        <button
+          type="button"
+          className="btn btn-primary btn-block btn-lg"
+          onClick={() => { addToCart(product.id, qty); close(); }}
+        >
+          {t('addToCart', { price: money(product.newPrice * qty) })}
         </button>
-        <div className="sheet-content">
-          <div className="sheet-img">
-            <img src={current.imageUrl} alt={current.name} />
-          </div>
-          <div className="sheet-info">
-            <span className="chip-static">{current.category}</span>
-            <h2>{current.name}</h2>
-            <p className="muted">{current.description}</p>
+      )}
+    >
+      <div className="sheet-pad">
+        <span className="chip-static">{loc(product, 'category')}</span>
+        <h2 className="sheet-name">{loc(product, 'name')}</h2>
+        <div className="sheet-prices">
+          {discount && <span className="old-price">{money(product.oldPrice)}</span>}
+          <span className="new-price big">{money(product.newPrice)}</span>
+        </div>
+        {loc(product, 'description') && <p className="muted">{loc(product, 'description')}</p>}
 
-            {current.ingredients?.length > 0 && (
-              <>
-                <h4>Tarkibi</h4>
-                <ul className="ingredients">
-                  {current.ingredients.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+        {ingredients.length > 0 && (
+          <>
+            <h4 className="sub-title">{t('ingredients')}</h4>
+            <ul className="ingredients">
+              {ingredients.map((i) => <li key={i}>{i}</li>)}
+            </ul>
+          </>
+        )}
 
-            <div className="qty-row">
-              <span>Soni</span>
-              <div className="qty">
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
-                <span>{qty}</span>
-                <button onClick={() => setQty((q) => q + 1)}>+</button>
-              </div>
-            </div>
+        <div className="qty-row">
+          <span>{t('quantity')}</span>
+          <div className="qty">
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-"><Minus size={16} /></button>
+            <span>{qty}</span>
+            <button type="button" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="+"><Plus size={16} /></button>
           </div>
         </div>
-        <div className="sheet-cta">
-          <button className="btn btn-primary btn-lg" onClick={addToCart}>
-            Savatchaga qo'shish — {formatSum(current.newPrice * qty)}
-          </button>
-        </div>
+
+        <h4 className="sub-title">{t('reviews')}</h4>
+        {reviews.length ? reviews.slice(0, 5).map((r) => <ReviewItem key={r.id} review={r} />) : <p className="muted small">{t('noReviews')}</p>}
       </div>
-    </div>
+    </BottomSheet>
   );
 }

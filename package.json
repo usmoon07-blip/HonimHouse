@@ -1,33 +1,38 @@
 {
-  "name": "honim-pizza-backend",
-  "version": "1.0.0",
+  "name": "honim-house",
+  "version": "2.0.0",
   "private": true,
-  "description": "Pizza yetkazib berish: Telegram Bot + API",
+  "description": "Honim House — pizza yetkazib berish: Telegram Bot, Mini App va Admin Panel",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
-    "db:studio": "prisma studio",
-    "install:all": "npm install && npm install --prefix miniapp && npm install --prefix admin",
     "postinstall": "prisma generate",
-    "dev:all": "concurrently -k -n API,MINIAPP,ADMIN -c red,green,blue \"npm run dev\" \"npm run dev --prefix miniapp\" \"npm run dev --prefix admin\""
-  },
-  "prisma": {
-    "seed": "node prisma/seed.js"
+    "setup": "npm install && npm --prefix miniapp install && npm --prefix admin install && npm run db:migrate && npm run db:seed",
+    "dev": "concurrently -k -n API,MINIAPP,ADMIN -c red,green,blue \"npm:dev:api\" \"npm:dev:app\" \"npm:dev:admin\"",
+    "dev:all": "npm run dev",
+    "dev:api": "node --watch src/index.js",
+    "dev:app": "npm --prefix miniapp run dev",
+    "dev:admin": "npm --prefix admin run dev",
+    "start": "node src/index.js",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "db:studio": "prisma studio",
+    "go": "node scripts/launch.js"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
     "cors": "^2.8.5",
     "dotenv": "16.6.1",
     "express": "^5.1.0",
-    "grammy": "^1.36.0"
+    "grammy": "^1.36.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "concurrently": "^9.2.5",
-    "nodemon": "^3.1.10",
     "prisma": "6.19.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

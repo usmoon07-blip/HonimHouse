@@ -1,16 +1,16 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
-import { CartProvider } from './context/CartContext.jsx';
-import { initTelegram } from './telegram.js';
+import { StoreProvider } from './store/StoreContext.jsx';
+import { initTelegram } from './lib/telegram.js';
 import './styles.css';
 
 initTelegram();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <CartProvider>
+    <StoreProvider>
       <App />
-    </CartProvider>
+    </StoreProvider>
   </React.StrictMode>
 );

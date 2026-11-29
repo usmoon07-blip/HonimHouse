@@ -1,61 +1,73 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import Onboarding from './components/Onboarding.jsx';
+import { useEffect, useState } from 'react';
 import BottomNav from './components/BottomNav.jsx';
+import Header from './components/Header.jsx';
 import ProductSheet from './components/ProductSheet.jsx';
-import Home from './pages/Home.jsx';
-import Catalog from './pages/Catalog.jsx';
-import Cart from './pages/Cart.jsx';
-import Profile from './pages/Profile.jsx';
-import { api } from './api/client.js';
-import { storage } from './telegram.js';
+import ReviewSheet from './components/ReviewSheet.jsx';
+import BottomSheet from './components/BottomSheet.jsx';
+import PaymentPanel from './components/PaymentPanel.jsx';
+import Toast from './components/Toast.jsx';
+import { StoryViewer } from './components/Stories.jsx';
+import Onboarding from './screens/Onboarding.jsx';
+import Home from './screens/Home.jsx';
+import Catalog from './screens/Catalog.jsx';
+import Cart from './screens/Cart.jsx';
+import Profile from './screens/Profile.jsx';
+import { useStore } from './store/StoreContext.jsx';
+import { storage } from './lib/storage.js';
+import { setBackButton } from './lib/telegram.js';
+
+const SCREENS = { home: Home, catalog: Catalog, cart: Cart, profile: Profile };
+
+function Splash({ children }) {
+  return (
+    <div className="splash">
+      <div className="pattern-band" aria-hidden />
+      <img src="/logo.png" alt="Honim House" className="splash-logo" />
+      {children || <span className="loader" />}
+    </div>
+  );
+}
 
 export default function App() {
+  const { status, error, load, tab, setTab, productId, reviewProductId, storyIndex, paymentOrder, openPayment, toast, t, lang } = useStore();
   const [onboarded, setOnboarded] = useState(() => storage.get('onboarded', false));
-  const [tab, setTab] = useState('home');
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [selected, setSelected] = useState(null);
 
-  const loadProducts = useCallback(() => {
-    setLoading(true);
-    setError('');
-    api
-      .getProducts()
-      .then(setProducts)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(loadProducts, [loadProducts]);
-
+  const overlayOpen = productId != null || reviewProductId != null || storyIndex != null || paymentOrder != null;
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [tab]);
+    if (overlayOpen || !onboarded) return undefined;
+    return setBackButton(tab !== 'home' ? () => setTab('home') : null);
+  }, [tab, overlayOpen, onboarded, setTab]);
 
-  if (!onboarded) {
+  if (!onboarded) return <Onboarding onDone={() => { storage.set('onboarded', true); setOnboarded(true); }} />;
+  if (status === 'loading') return <Splash />;
+  if (status === 'error') {
     return (
-      <Onboarding
-        onFinish={() => {
-          storage.set('onboarded', true);
-          setOnboarded(true);
-        }}
-      />
+      <Splash>
+        <b>{t('connError')}</b>
+        <small className="muted">{error}</small>
+        <button type="button" className="btn btn-primary" onClick={load}>{t('retry')}</button>
+      </Splash>
     );
   }
 
-  const shared = { products, loading, error, reload: loadProducts, openProduct: setSelected, goTo: setTab };
+  const Screen = SCREENS[tab] || Home;
 
   return (
     <div className="app">
-      <main className="page">
-        {tab === 'home' && <Home {...shared} />}
-        {tab === 'catalog' && <Catalog {...shared} />}
-        {tab === 'cart' && <Cart {...shared} />}
-        {tab === 'profile' && <Profile {...shared} />}
-      </main>
-      <BottomNav active={tab} onChange={setTab} />
-      <ProductSheet product={selected} onClose={() => setSelected(null)} />
+      <Header />
+      <main key={`${tab}-${lang}`} className="screen"><Screen /></main>
+      <BottomNav />
+      {productId != null && <ProductSheet key={productId} />}
+      {reviewProductId != null && <ReviewSheet key={reviewProductId} />}
+      {paymentOrder && (
+        <BottomSheet title={t('payByCardTitle')} onClose={() => openPayment(null)}>
+          <div className="sheet-pad">
+            <PaymentPanel order={paymentOrder} onUploaded={() => { openPayment(null); toast(t('receiptToast')); }} />
+          </div>
+        </BottomSheet>
+      )}
+      <StoryViewer />
+      <Toast />
     </div>
   );
 }

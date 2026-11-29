@@ -7,9 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// Buyurtma holati
 enum OrderStatus {
   KUTILMOQDA
+  TAYYORLANMOQDA
+  YOLDA
   YETKAZILDI
+  BEKOR_QILINDI
 }
 
 model User {
@@ -18,34 +22,106 @@ model User {
   name       String
   username   String?
   phone      String?
+  /// Tanlangan til: uz | ru | en
+  language   String?
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
   orders     Order[]
+  reviews    Review[]
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  imageUrl    String
-  name        String
-  description String
-  ingredients String[] @default([])
-  oldPrice    Int?
-  newPrice    Int
-  category    String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  imageUrl      String
+  name          String
+  nameRu        String?
+  nameEn        String?
+  description   String   @default("")
+  descriptionRu String?
+  descriptionEn String?
+  ingredients   String[] @default([])
+  ingredientsRu String[] @default([])
+  ingredientsEn String[] @default([])
+  oldPrice      Int?
+  newPrice      Int
+  category      String
+  categoryRu    String?
+  categoryEn    String?
+  badge         String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  reviews       Review[]
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  userId    Int
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items     Json
-  total     Int
-  location  String
-  comment   String?
-  status    OrderStatus @default(KUTILMOQDA)
-  createdAt DateTime    @default(now())
+  id            Int         @id @default(autoincrement())
+  userId        Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// [{ productId, name, price, quantity, imageUrl }]
+  items         Json
+  total         Int
+  customerName  String
+  phone         String
+  location      String
+  comment       String?
+  /// "cash" — naqd (kuryerga), "card" — kartaga o'tkazma + chek
+  paymentMethod String      @default("cash")
+  receiptUrl    String?
+  receiptAt     DateTime?
+  status        OrderStatus @default(KUTILMOQDA)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   @@index([userId])
+  @@index([status])
   @@index([createdAt])
+}
+
+/// Yetkazilgan buyurtmadagi pizza haqida mijoz izohi
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rating    Int      @default(5)
+  text      String
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+model Story {
+  id        Int      @id @default(autoincrement())
+  title     String
+  titleRu   String?
+  titleEn   String?
+  imageUrl  String
+  text      String?
+  textRu    String?
+  textEn    String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/// Yuklangan rasmlar (mahsulot rasmlari, cheklar)
+model Upload {
+  id        String   @id @default(cuid())
+  mimeType  String
+  data      Bytes
+  size      Int
+  createdAt DateTime @default(now())
+}
+
+/// Admin Paneldan o'zgartiriladigan sozlamalar (karta raqami va h.k.)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

@@ -1,62 +1,91 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import Img from './Img.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { storage } from '../lib/storage.js';
+import { haptic } from '../lib/telegram.js';
 
-const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=80`;
+const DURATION = 5000;
 
-const stories = [
-  { id: 1, title: 'Aksiya', image: img('photo-1513104890138-7c749659a591'), text: 'Har 2-pizzaga 20% chegirma! 🔥' },
-  { id: 2, title: 'Yangi', image: img('photo-1565299624946-b28f40a0ae38'), text: 'Yangi ta\'m: Qazi pizza 🇺🇿' },
-  { id: 3, title: 'Tezkor', image: img('photo-1574071318508-1cdbab80d002'), text: '30 daqiqada yetkazamiz yoki bepul! ⏱' },
-  { id: 4, title: 'Pishloq', image: img('photo-1628840042765-356cda07504e'), text: 'Ikki barobar pishloq — hech qanday qo\'shimcha to\'lovsiz 🧀' },
-];
+export function StoriesRow() {
+  const { catalog, setStoryIndex, loc, storyIndex } = useStore();
+  const seen = storage.get('seenStories', []);
+  if (!catalog.stories.length) return null;
+  return (
+    <div className="stories h-scroll" data-open={storyIndex != null}>
+      {catalog.stories.map((s, i) => (
+        <button key={s.id} type="button" className={`story ${seen.includes(s.id) ? 'seen' : ''}`} onClick={() => setStoryIndex(i)}>
+          <span className="story-ring"><Img src={s.imageUrl} alt="" /></span>
+          <span className="story-title">{loc(s, 'title')}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
-export default function Stories() {
-  const [open, setOpen] = useState(null);
-  const [seen, setSeen] = useState([]);
+export function StoryViewer() {
+  const { catalog, storyIndex, setStoryIndex, setTab, loc, t } = useStore();
+  const stories = catalog.stories;
+  const [progress, setProgress] = useState(0);
+  const paused = useRef(false);
+  const story = storyIndex != null ? stories[storyIndex] : null;
 
   useEffect(() => {
-    if (open === null) return undefined;
-    setSeen((s) => (s.includes(stories[open].id) ? s : [...s, stories[open].id]));
-    const t = setTimeout(() => {
-      setOpen((i) => (i !== null && i < stories.length - 1 ? i + 1 : null));
-    }, 4000);
-    return () => clearTimeout(t);
-  }, [open]);
+    if (!story) return undefined;
+    const seen = storage.get('seenStories', []);
+    if (!seen.includes(story.id)) storage.set('seenStories', [...seen, story.id]);
+    setProgress(0);
+    let elapsed = 0;
+    let last = performance.now();
+    let raf;
+    const tick = (now) => {
+      if (!paused.current) elapsed += now - last;
+      last = now;
+      const p = Math.min(elapsed / DURATION, 1);
+      setProgress(p);
+      if (p >= 1) {
+        setStoryIndex((i) => (i + 1 < stories.length ? i + 1 : null));
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [story, stories.length, setStoryIndex]);
+
+  if (!story) return null;
+
+  const go = (dir) => {
+    haptic.select();
+    const next = storyIndex + dir;
+    if (next < 0) return setProgress(0);
+    return setStoryIndex(next < stories.length ? next : null);
+  };
 
   return (
-    <>
-      <div className="stories">
+    <div
+      className="story-viewer"
+      onPointerDown={() => { paused.current = true; }}
+      onPointerUp={() => { paused.current = false; }}
+      onPointerCancel={() => { paused.current = false; }}
+    >
+      <Img src={story.imageUrl} alt={story.title} className="story-bg" eager />
+      <div className="story-shade" />
+      <div className="story-bars">
         {stories.map((s, i) => (
-          <button key={s.id} className="story" onClick={() => setOpen(i)}>
-            <span className={seen.includes(s.id) ? 'story-ring seen' : 'story-ring'}>
-              <img src={s.image} alt={s.title} />
-            </span>
-            <span className="story-title">{s.title}</span>
-          </button>
+          <span key={s.id}><i style={{ width: `${i < storyIndex ? 100 : i === storyIndex ? progress * 100 : 0}%` }} /></span>
         ))}
       </div>
-
-      {open !== null && (
-        <div className="story-viewer" onClick={() => setOpen(open < stories.length - 1 ? open + 1 : null)}>
-          <div className="story-progress">
-            {stories.map((s, i) => (
-              <span key={s.id} className="bar">
-                <span className={i < open ? 'fill done' : i === open ? 'fill active' : 'fill'} key={`${s.id}-${open}`} />
-              </span>
-            ))}
-          </div>
-          <button
-            className="story-close"
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen(null);
-            }}
-          >
-            ✕
-          </button>
-          <img src={stories[open].image} alt="" />
-          <div className="story-text">{stories[open].text}</div>
-        </div>
-      )}
-    </>
+      <button type="button" className="story-close" aria-label={t('close')} onClick={() => setStoryIndex(null)}><X size={22} /></button>
+      <button type="button" className="story-tap left" aria-label="<" onClick={() => go(-1)} />
+      <button type="button" className="story-tap right" aria-label=">" onClick={() => go(1)} />
+      <div className="story-content">
+        <h2>{loc(story, 'title')}</h2>
+        {story.text && <p>{loc(story, 'text')}</p>}
+        <button type="button" className="btn btn-primary" onClick={() => { setStoryIndex(null); setTab('catalog'); }}>
+          {t('heroBtn')}
+        </button>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,0 @@
-{
-  "watch": ["src", "prisma/seed-data.js", ".env"],
-  "ext": "js,json,env"
-}

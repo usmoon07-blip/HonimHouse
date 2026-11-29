@@ -1,229 +1,214 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { api, formatDate, formatSum } from '../api/client.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bell, BellOff, ReceiptText, RefreshCw, Trash2, X } from 'lucide-react';
+import { api, dateTime, money, STATUSES, STATUS_MAP } from '../api';
+import { isSoundReady, playSignal, unlockSound } from '../sound';
 
-const FILTERS = [
-  { id: '', label: 'Barchasi' },
-  { id: 'KUTILMOQDA', label: 'Kutilmoqda' },
-  { id: 'YETKAZILDI', label: 'Yetkazildi' },
-];
-
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.4);
-  } catch {
-    /* ignore */
-  }
-}
+const FILTERS = [{ id: 'ALL', label: 'Hammasi' }, ...STATUSES];
+const POLL_MS = 5000;
 
 function Location({ value }) {
-  const parts = value.split(' | ');
   return (
-    <div className="location">
-      {parts.map((p) =>
-        p.startsWith('http') ? (
-          <a key={p} href={p} target="_blank" rel="noreferrer">
-            📍 Xaritada ochish
-          </a>
-        ) : (
-          <span key={p}>{p}</span>
-        )
-      )}
+    <div className="location-cell">
+      {String(value || '').split(' | ').map((p) => (p.startsWith('http')
+        ? <a key={p} href={p} target="_blank" rel="noreferrer">📍 Xaritada ochish</a>
+        : <span key={p}>{p}</span>))}
     </div>
   );
 }
 
-export default function Orders({ onUnauthorized }) {
+export default function Orders() {
+  const [filter, setFilter] = useState('ALL');
   const [orders, setOrders] = useState([]);
   const [stats, setStats] = useState(null);
-  const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [newIds, setNewIds] = useState([]);
+  const [sound, setSound] = useState(isSoundReady());
+  const [fresh, setFresh] = useState(new Set());
+  const [receipt, setReceipt] = useState(null);
   const knownIds = useRef(null);
+  const knownReceipts = useRef(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
-      const [list, s] = await Promise.all([api.orders(filter), api.stats()]);
-      const ids = list.map((o) => o.id);
+      const [list, st] = await Promise.all([api.orders(filter), api.stats()]);
       if (knownIds.current) {
-        const fresh = ids.filter((id) => !knownIds.current.has(id));
-        if (fresh.length) {
-          setNewIds((prev) => [...prev, ...fresh]);
-          beep();
+        const newOnes = list.filter((o) => !knownIds.current.has(o.id) && o.status === 'KUTILMOQDA');
+        if (newOnes.length) {
+          playSignal(1);
+          setFresh(new Set(newOnes.map((o) => o.id)));
+          document.title = `(${newOnes.length}) Yangi buyurtma!`;
+          setTimeout(() => { document.title = 'Admin Panel — Honim House'; }, 6000);
         }
       }
-      knownIds.current = new Set(ids);
+      const withReceipt = list.filter((o) => o.receiptUrl).map((o) => o.id);
+      if (knownReceipts.current) {
+        const newReceipts = withReceipt.filter((id) => !knownReceipts.current.has(id));
+        if (newReceipts.length) {
+          playSignal(2);
+          setFresh(new Set(newReceipts));
+        }
+      }
+      knownReceipts.current = new Set([...(knownReceipts.current || []), ...withReceipt]);
+      knownIds.current = new Set([...(knownIds.current || []), ...list.map((o) => o.id)]);
       setOrders(list);
-      setStats(s);
+      setStats(st);
       setError('');
     } catch (err) {
-      if (err.unauthorized) return onUnauthorized();
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [filter, onUnauthorized]);
+  }, [filter]);
 
   useEffect(() => {
-    knownIds.current = null;
-    setLoading(true);
     load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(() => load(true), POLL_MS);
     return () => clearInterval(t);
   }, [load]);
 
-  const toggleStatus = async (o) => {
-    const status = o.status === 'KUTILMOQDA' ? 'YETKAZILDI' : 'KUTILMOQDA';
+  const changeStatus = async (order, status) => {
+    if (status === order.status) return;
+    if (status === 'BEKOR_QILINDI' && !window.confirm(`#${order.id}-buyurtma bekor qilinsinmi?\nMijozga botda xabar boradi.`)) return;
     try {
-      await api.setStatus(o.id, status);
-      setNewIds((prev) => prev.filter((id) => id !== o.id));
-      load();
+      const updated = await api.setOrderStatus(order.id, status);
+      setOrders((list) => list.map((o) => (o.id === order.id ? updated : o)));
+      api.stats().then(setStats).catch(() => {});
     } catch (err) {
       alert(err.message);
     }
   };
 
-  const remove = async (o) => {
-    if (!confirm(`#${o.id} buyurtmani o'chirasizmi?`)) return;
+  const remove = async (order) => {
+    if (!window.confirm(`#${order.id}-buyurtma butunlay o'chirilsinmi?`)) return;
     try {
-      await api.deleteOrder(o.id);
-      load();
+      await api.deleteOrder(order.id);
+      setOrders((list) => list.filter((o) => o.id !== order.id));
     } catch (err) {
       alert(err.message);
     }
   };
 
   return (
-    <div>
+    <div className="page">
       <div className="page-head">
         <div>
           <h1>Buyurtmalar</h1>
-          <p className="muted">Har 5 soniyada avtomatik yangilanadi</p>
+          <p className="muted">Har {POLL_MS / 1000} soniyada avtomatik yangilanadi. Holat o'zgarsa, mijozga botda xabar boradi.</p>
         </div>
-        <button className="btn btn-outline" onClick={load}>
-          ⟳ Yangilash
-        </button>
+        <div className="head-actions">
+          <button type="button" className={`btn ${sound ? 'btn-soft' : 'btn-outline'}`} onClick={() => setSound(unlockSound())}>
+            {sound ? <Bell size={16} /> : <BellOff size={16} />} {sound ? 'Ovoz yoqilgan' : 'Ovozni yoqish'}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => load()}><RefreshCw size={16} /> Yangilash</button>
+        </div>
       </div>
 
       {stats && (
         <div className="stats">
-          <div className="stat">
-            <span className="muted">Jami buyurtmalar</span>
-            <b>{stats.total}</b>
-          </div>
-          <div className="stat">
-            <span className="muted">Kutilmoqda</span>
-            <b className="orange">{stats.pending}</b>
-          </div>
-          <div className="stat">
-            <span className="muted">Umumiy tushum</span>
-            <b>{formatSum(stats.revenue)}</b>
-          </div>
+          <div className="stat"><small>Yangi (kutilmoqda)</small><b className="rose">{stats.pending}</b></div>
+          <div className="stat"><small>Tayyorlanmoqda / yo'lda</small><b className="blue">{stats.active}</b></div>
+          <div className="stat"><small>Yetkazilgan</small><b className="green">{stats.delivered}</b></div>
+          <div className="stat"><small>Tushum</small><b className="amber">{money(stats.revenue)}</b></div>
+          <div className="stat"><small>Bugungi buyurtmalar</small><b>{stats.today}</b></div>
+          <div className="stat"><small>Mijozlar</small><b>{stats.customers}</b></div>
+          {stats.receipts > 0 && <div className="stat"><small>Chek keldi (tekshiring)</small><b className="rose">{stats.receipts}</b></div>}
         </div>
       )}
 
       <div className="tabs">
         {FILTERS.map((f) => (
-          <button key={f.id} className={filter === f.id ? 'tab active' : 'tab'} onClick={() => setFilter(f.id)}>
-            {f.label}
-          </button>
+          <button key={f.id} type="button" className={filter === f.id ? 'on' : ''} onClick={() => setFilter(f.id)}>{f.label}</button>
         ))}
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <div className="error-box">{error}</div>}
 
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th>#</th>
+              <th>Sana</th>
               <th>Mijoz</th>
               <th>Telefon</th>
-              <th>Mahsulotlar</th>
+              <th>Nima oldi</th>
               <th>Jami</th>
               <th>Manzil</th>
-              <th>Sana</th>
-              <th>Holat</th>
+              <th>To'lov</th>
+              <th>Holati</th>
               <th />
             </tr>
           </thead>
           <tbody>
-            {loading && (
-              <tr>
-                <td colSpan={9} className="center muted">
-                  Yuklanmoqda...
-                </td>
-              </tr>
-            )}
-            {!loading && orders.length === 0 && (
-              <tr>
-                <td colSpan={9} className="center muted">
-                  Buyurtmalar yo'q
-                </td>
-              </tr>
-            )}
             {orders.map((o) => (
-              <tr key={o.id} className={newIds.includes(o.id) ? 'row-new' : ''}>
+              <tr key={o.id} className={fresh.has(o.id) ? 'fresh' : ''}>
+                <td><b>#{o.id}</b></td>
+                <td className="nowrap">{dateTime(o.createdAt)}</td>
                 <td>
-                  <b>#{o.id}</b>
-                  {newIds.includes(o.id) && <span className="new-badge">YANGI</span>}
+                  <b>{o.customerName}</b>
+                  <small>{o.user?.username ? `@${o.user.username}` : ''}</small>
+                  {o.comment && <small className="comment">💬 {o.comment}</small>}
                 </td>
-                <td>
-                  <div className="strong">{o.user?.name}</div>
-                  {o.user?.username && <div className="muted small">@{o.user.username}</div>}
-                </td>
-                <td>
-                  {o.user?.phone ? (
-                    <a href={`tel:${o.user.phone}`} className="nowrap">
-                      {o.user.phone}
-                    </a>
-                  ) : (
-                    '—'
-                  )}
-                </td>
+                <td className="nowrap"><a href={`tel:${o.phone.replace(/\s/g, '')}`}>{o.phone}</a></td>
                 <td>
                   <ul className="items">
-                    {o.items.map((i, idx) => (
-                      <li key={idx}>
-                        {i.name} <span className="muted">× {i.quantity}</span>
-                      </li>
+                    {(Array.isArray(o.items) ? o.items : []).map((i, idx) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <li key={idx}>{i.productId ? '🍕' : '🥤'} {i.name} <b style={{ display: 'inline' }}>× {i.quantity}</b> <span className="muted">— {money(i.price * i.quantity)}</span></li>
                     ))}
                   </ul>
-                  {o.comment && <div className="comment">💬 {o.comment}</div>}
                 </td>
-                <td className="strong nowrap">{formatSum(o.total)}</td>
+                <td className="nowrap"><b>{money(o.total)}</b></td>
+                <td><Location value={o.location} /></td>
                 <td>
-                  <Location value={o.location} />
+                  {o.paymentMethod === 'card' ? (
+                    <>
+                      <span className="tag card">💳 Karta</span>
+                      {o.receiptUrl ? (
+                        <button type="button" className="receipt-thumb" onClick={() => setReceipt(o)} title="Chekni ko'rish">
+                          <img src={o.receiptUrl} alt="Chek" />
+                        </button>
+                      ) : <small className="muted">chek kutilmoqda</small>}
+                    </>
+                  ) : <span className="tag cash">💵 Naqd</span>}
                 </td>
-                <td className="nowrap muted">{formatDate(o.createdAt)}</td>
                 <td>
-                  <button
-                    className={o.status === 'YETKAZILDI' ? 'status done' : 'status pending'}
-                    onClick={() => toggleStatus(o)}
-                    title="Holatni o'zgartirish"
-                  >
-                    {o.status === 'YETKAZILDI' ? '✓ Yetkazildi' : '⏳ Kutilmoqda'}
-                  </button>
+                  <select className={`status-select ${STATUS_MAP[o.status]?.tone}`} value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
+                    {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                  </select>
                 </td>
                 <td>
-                  <button className="icon-btn danger" onClick={() => remove(o)} title="O'chirish">
-                    🗑
-                  </button>
+                  <button type="button" className="icon-btn danger" onClick={() => remove(o)} aria-label="O'chirish"><Trash2 size={16} /></button>
                 </td>
               </tr>
             ))}
+            {!orders.length && !loading && <tr><td colSpan={10} className="empty-cell">Buyurtmalar yo'q</td></tr>}
           </tbody>
         </table>
       </div>
+
+      {receipt && (
+        <div className="modal-backdrop" onMouseDown={() => setReceipt(null)}>
+          <div className="receipt-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <h3><ReceiptText size={20} /> Buyurtma #{receipt.id} cheki</h3>
+              <button type="button" className="icon-btn" onClick={() => setReceipt(null)} aria-label="Yopish"><X size={18} /></button>
+            </div>
+            <a href={receipt.receiptUrl} target="_blank" rel="noreferrer"><img src={receipt.receiptUrl} alt="Chek" /></a>
+            <div className="receipt-info">
+              <span>{receipt.customerName} · {receipt.phone}</span>
+              <b>Kutilgan summa: {money(receipt.total)}</b>
+            </div>
+            {receipt.status === 'KUTILMOQDA' && (
+              <div className="modal-foot">
+                <button type="button" className="btn btn-outline" onClick={() => { changeStatus(receipt, 'BEKOR_QILINDI'); setReceipt(null); }}>Bekor qilish</button>
+                <button type="button" className="btn btn-primary" onClick={() => { changeStatus(receipt, 'TAYYORLANMOQDA'); setReceipt(null); }}>✅ To'lov to'g'ri — tayyorlash</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

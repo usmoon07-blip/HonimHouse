@@ -1,78 +1,162 @@
+const { z } = require('zod');
 const config = require('../config/default');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
+const Review = require('../models/Review');
+const Story = require('../models/Story');
 const User = require('../models/User');
-const botController = require('./botController');
+const Setting = require('../models/Setting');
+const Upload = require('../models/Upload');
+const { notifyOrderCreated, notifyReceiptReceived, setUserMenuButton } = require('./botController');
+const { t, LANGS } = require('../utils/i18n');
+
+const PHONE_RE = /^\+?[0-9\s\-()]{9,20}$/;
+
+const schemas = {
+  phone: z.object({ phone: z.string().trim().regex(PHONE_RE, 'err.phone') }),
+  language: z.object({ language: z.enum(LANGS) }),
+  order: z.object({
+    items: z.array(z.object({
+      productId: z.number().int().positive(),
+      quantity: z.number().int().min(1).max(50),
+    })).min(1, 'err.cartEmpty').max(30),
+    addCola: z.boolean().optional().default(false),
+    customerName: z.string().trim().min(2, 'err.name').max(80),
+    phone: z.string().trim().regex(PHONE_RE, 'err.phone'),
+    location: z.string().trim().min(3, 'err.location').max(500),
+    comment: z.string().trim().max(500).optional().nullable(),
+    paymentMethod: z.enum(['cash', 'card']).optional().default('cash'),
+  }),
+  review: z.object({
+    productId: z.number().int().positive(),
+    rating: z.number().int().min(1).max(5),
+    text: z.string().trim().min(3, 'err.reviewShort').max(1000, 'err.reviewLong'),
+  }),
+};
 
 const cartController = {
-  async getProducts(req, res) {
-    const products = await Product.findAll();
-    res.json(products);
+  schemas,
+
+  async config(req, res) {
+    res.json({
+      payment: await Setting.payment(),
+      colaPrice: config.colaPrice,
+      shop: {
+        name: config.shop.name,
+        phone: config.shop.phone,
+        telegram: config.shop.telegram,
+        instagram: config.shop.instagram,
+        address: config.shop.address,
+      },
+    });
   },
 
-  async getMe(req, res) {
-    res.json(req.user);
+  async catalog(req, res) {
+    const [products, stories, reviews, ratings] = await Promise.all([
+      Product.listPublic(),
+      Story.listActive(),
+      Review.listPublic({ take: 30 }),
+      Review.ratings(),
+    ]);
+    const rmap = new Map(ratings.map((r) => [r.productId, r]));
+    res.json({
+      products: products.map((p) => {
+        const r = rmap.get(p.id);
+        return { ...p, rating: r ? Math.round(r._avg.rating * 10) / 10 : null, reviewsCount: r ? r._count._all : 0 };
+      }),
+      stories,
+      reviews,
+    });
   },
 
-  async getMyOrders(req, res) {
-    const orders = await Order.findByUser(req.user.id);
-    res.json(orders);
+  async me(req, res) {
+    const u = req.user;
+    const [delivered, reviews] = await Promise.all([Order.deliveredProductIds(u.id), Review.listByUser(u.id)]);
+    res.json({
+      user: { id: u.id, name: u.name, username: u.username, phone: u.phone, language: u.language },
+      delivered,
+      reviews,
+    });
+  },
+
+  async setLanguage(req, res) {
+    const user = await User.setLanguage(req.user.id, req.body.language);
+    setUserMenuButton(user.telegramId, user.language).catch(() => {});
+    res.json({ language: user.language });
+  },
+
+  async updatePhone(req, res) {
+    const user = await User.setPhone(req.user.id, req.body.phone);
+    res.json({ phone: user.phone });
+  },
+
+  async myOrders(req, res) {
+    res.json(await Order.listByUser(req.user.id));
   },
 
   async createOrder(req, res) {
-    const { items, addCola, location, phone, name, comment } = req.body || {};
-
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: "Savatcha bo'sh" });
-    }
-    if (!location || String(location).trim().length < 3) {
-      return res.status(400).json({ error: 'Manzilni kiriting' });
-    }
-    const cleanPhone = String(phone || req.user.phone || '').trim();
-    if (cleanPhone.replace(/\D/g, '').length < 9) {
-      return res.status(400).json({ error: 'Telefon raqamini kiriting' });
-    }
-
-    const products = await Product.findManyByIds(items.map((i) => i.productId));
+    const { items, addCola, customerName, phone, location, comment, paymentMethod } = req.body;
+    const products = await Product.findManyActive(items.map((i) => i.productId));
     const byId = new Map(products.map((p) => [p.id, p]));
-
-    const orderItems = [];
-    for (const item of items) {
-      const product = byId.get(Number(item.productId));
-      const quantity = Math.min(Math.max(parseInt(item.quantity, 10) || 0, 0), 50);
-      if (!product || quantity === 0) continue;
-      orderItems.push({
-        productId: product.id,
-        name: product.name,
-        price: product.newPrice,
-        quantity,
-        imageUrl: product.imageUrl,
-      });
-    }
-    if (orderItems.length === 0) {
-      return res.status(400).json({ error: 'Mahsulotlar topilmadi' });
-    }
-    if (addCola) {
-      orderItems.push({ productId: null, name: 'Coca-Cola 0.5L', price: config.colaPrice, quantity: 1, imageUrl: null });
+    if (items.some((i) => !byId.has(i.productId))) {
+      return res.status(400).json({ message: t(req.lang, 'err.productsGone') });
     }
 
-    const total = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-
-    const user = await User.updateProfile(req.user.id, {
-      name: name ? String(name).trim().slice(0, 100) : undefined,
-      phone: cleanPhone.slice(0, 30),
+    // Narxlar faqat bazadan olinadi (Mini App'dagi narxga ishonilmaydi)
+    const merged = new Map();
+    for (const i of items) merged.set(i.productId, Math.min((merged.get(i.productId) || 0) + i.quantity, 50));
+    const orderItems = [...merged].map(([productId, quantity]) => {
+      const p = byId.get(productId);
+      return { productId, name: p.name, price: p.newPrice, quantity, imageUrl: p.imageUrl };
     });
+    if (addCola) orderItems.push({ productId: null, name: 'Coca-Cola 0.5L', price: config.colaPrice, quantity: 1, imageUrl: null });
+    const total = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
+    const pay = await Setting.payment();
+    const method = paymentMethod === 'card' && pay.cardEnabled ? 'card' : 'cash';
+
+    await User.updateProfile(req.user.id, { name: customerName, phone });
     const order = await Order.create({
-      userId: user.id,
+      userId: req.user.id,
       items: orderItems,
       total,
-      location: String(location).trim().slice(0, 500),
-      comment: comment ? String(comment).trim().slice(0, 500) : null,
+      customerName,
+      phone,
+      location,
+      comment: comment || null,
+      paymentMethod: method,
     });
+    notifyOrderCreated(order).catch((e) => console.error('❌ Bot xabari yuborilmadi:', e.message));
+    return res.status(201).json(order);
+  },
 
-    botController.notifyOrderAccepted(user, order);
-    res.status(201).json(order);
+  async uploadReceipt(req, res) {
+    if (!req.file) return res.status(400).json({ message: t(req.lang, 'err.receiptMissing') });
+    const order = await Order.findById(req.id);
+    if (!order || order.userId !== req.user.id) return res.status(404).json({ message: t(req.lang, 'err.orderNotFound') });
+    if (order.paymentMethod !== 'card' || order.status !== 'KUTILMOQDA') {
+      return res.status(400).json({ message: t(req.lang, 'err.receiptNotNeeded') });
+    }
+    const saved = await Upload.create({ mimeType: req.file.mimetype, data: req.file.buffer });
+    const updated = await Order.setReceipt(order.id, `/uploads/${saved.id}`);
+    notifyReceiptReceived(updated, req.file.buffer).catch((e) => console.error('❌ Bot xabari yuborilmadi:', e.message));
+    return res.json(updated);
+  },
+
+  async productReviews(req, res) {
+    res.json(await Review.listPublic({ productId: req.id }));
+  },
+
+  async reviews(req, res) {
+    res.json(await Review.listPublic({ take: 100 }));
+  },
+
+  async addReview(req, res) {
+    const { productId, rating, text } = req.body;
+    const delivered = await Order.deliveredProductIds(req.user.id);
+    if (!delivered.includes(productId)) return res.status(403).json({ message: t(req.lang, 'err.reviewNotDelivered') });
+    await Review.upsert(req.user.id, productId, { rating, text });
+    return res.status(201).json({ ok: true });
   },
 };
 

@@ -1,21 +1,35 @@
 const { Router } = require('express');
-const adminController = require('../controllers/adminController');
-const { adminAuth } = require('../middlewares/auth.middleware');
+const a = require('../controllers/adminController');
+const { adminAuth, loginGuard, validate, idParam } = require('../middlewares/auth.middleware');
 
 const router = Router();
 
+router.post('/login', loginGuard, validate(a.schemas.login), a.login);
+
 router.use(adminAuth);
+router.get('/stats', a.stats);
+router.get('/analytics', a.analytics);
 
-router.post('/login', adminController.login);
-router.get('/stats', adminController.stats);
+router.get('/orders', a.orders);
+router.patch('/orders/:id/status', idParam, validate(a.schemas.status), a.setOrderStatus);
+router.delete('/orders/:id', idParam, a.deleteOrder);
 
-router.get('/orders', adminController.listOrders);
-router.patch('/orders/:id/status', adminController.updateOrderStatus);
-router.delete('/orders/:id', adminController.deleteOrder);
+const resource = (name, handlers, schema) => {
+  router.get(`/${name}`, handlers.list);
+  router.post(`/${name}`, validate(schema), handlers.create);
+  router.put(`/${name}/:id`, idParam, validate(schema), handlers.update);
+  router.delete(`/${name}/:id`, idParam, handlers.remove);
+};
+resource('products', a.products, a.schemas.product);
+resource('stories', a.stories, a.schemas.story);
 
-router.get('/products', adminController.listProducts);
-router.post('/products', adminController.createProduct);
-router.put('/products/:id', adminController.updateProduct);
-router.delete('/products/:id', adminController.deleteProduct);
+router.get('/reviews', a.reviews);
+router.patch('/reviews/:id', idParam, validate(a.schemas.visible), a.setReviewVisible);
+router.delete('/reviews/:id', idParam, a.deleteReview);
+
+router.get('/settings', a.getSettings);
+router.put('/settings', validate(a.schemas.settings), a.saveSettings);
+
+router.post('/upload', a.uploadMiddleware, a.upload);
 
 module.exports = router;

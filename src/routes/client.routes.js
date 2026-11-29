@@ -1,12 +1,33 @@
 const { Router } = require('express');
-const cartController = require('../controllers/cartController');
-const { telegramAuth } = require('../middlewares/auth.middleware');
+const multer = require('multer');
+const c = require('../controllers/cartController');
+const { telegramAuth, validate, idParam } = require('../middlewares/auth.middleware');
 
 const router = Router();
 
-router.get('/products', cartController.getProducts);
-router.get('/me', telegramAuth, cartController.getMe);
-router.get('/orders/my', telegramAuth, cartController.getMyOrders);
-router.post('/orders', telegramAuth, cartController.createOrder);
+const receiptUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 6 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (/^image\//.test(file.mimetype)) return cb(null, true);
+    const err = new Error('Faqat rasm yuklash mumkin');
+    err.status = 400;
+    return cb(err);
+  },
+}).single('file');
+
+router.get('/config', c.config);
+router.get('/catalog', c.catalog);
+router.get('/reviews', c.reviews);
+router.get('/products/:id/reviews', idParam, c.productReviews);
+
+router.use(telegramAuth);
+router.get('/me', c.me);
+router.put('/me/phone', validate(c.schemas.phone), c.updatePhone);
+router.put('/me/language', validate(c.schemas.language), c.setLanguage);
+router.get('/orders', c.myOrders);
+router.post('/orders', validate(c.schemas.order), c.createOrder);
+router.post('/orders/:id/receipt', idParam, receiptUpload, c.uploadReceipt);
+router.post('/reviews', validate(c.schemas.review), c.addReview);
 
 module.exports = router;

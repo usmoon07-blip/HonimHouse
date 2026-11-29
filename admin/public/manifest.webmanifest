@@ -1,0 +1,22 @@
+{
+  "name": "Honim House — Admin Panel",
+  "short_name": "Honim Admin",
+  "description": "Buyurtmalar, pizzalar va statistika",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF8F0",
+  "theme_color": "#FBF8F0",
+  "lang": "uz",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Buyurtmalar", "url": "./#orders", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Statistika", "url": "./#analytics", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

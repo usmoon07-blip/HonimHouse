@@ -1,21 +1,46 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-function required(name) {
-  const value = process.env[name];
-  if (!value) {
-    console.error(`❌ .env faylida ${name} topilmadi!`);
-    process.exit(1);
-  }
-  return value;
-}
+const clean = (v) => String(v || '').trim();
 
-module.exports = {
+const config = {
   port: Number(process.env.PORT) || 4000,
-  databaseUrl: required('DATABASE_URL'),
-  botToken: required('BOT_TOKEN'),
-  webAppUrl: (process.env.WEBAPP_URL || '').trim().replace(/\/+$/, ''),
-  adminPassword: process.env.ADMIN_PASSWORD || 'admin123',
+  databaseUrl: clean(process.env.DATABASE_URL),
+
+  bot: {
+    token: clean(process.env.BOT_TOKEN),
+    /** Bot egasi (Telegram user ID): yangi buyurtmalar, cheklar va savollar shu odamga keladi */
+    ownerId: clean(process.env.OWNER_ID),
+    webAppUrl: clean(process.env.WEBAPP_URL).replace(/\/+$/, ''),
+  },
+
+  admin: {
+    password: process.env.ADMIN_PASSWORD || 'admin123',
+    jwtSecret: clean(process.env.JWT_SECRET) || `honim-${clean(process.env.BOT_TOKEN).slice(-12)}-secret`,
+    tokenTtl: '7d',
+    maxLoginAttempts: 5,
+    lockMinutes: 15,
+  },
+
+  shop: {
+    name: process.env.SHOP_NAME || 'Honim House',
+    phone: clean(process.env.SHOP_PHONE),
+    telegram: clean(process.env.SHOP_TELEGRAM).replace(/^@/, ''),
+    instagram: clean(process.env.SHOP_INSTAGRAM).replace(/^@/, ''),
+    address: clean(process.env.SHOP_ADDRESS),
+    cardNumber: clean(process.env.CARD_NUMBER),
+    cardHolder: clean(process.env.CARD_HOLDER),
+  },
+
   colaPrice: 5000,
   initDataMaxAgeSec: 60 * 60 * 24,
 };
+
+if (!config.databaseUrl) {
+  console.error('❌ .env faylida DATABASE_URL topilmadi!');
+  process.exit(1);
+}
+
+config.webAppIsHttps = config.bot.webAppUrl.startsWith('https://');
+
+module.exports = config;
