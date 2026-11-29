@@ -3,9 +3,7 @@ import { useStore } from '../store/StoreContext.jsx';
 
 export default function Header() {
   const { cartCount, setTab, t, config } = useStore();
-  const ribbonItems = Array.from({ length: 6 });
   return (
-    <>
     <header className="app-top">
       <div className="app-top-bg" aria-hidden />
       <div className="app-top-row">
@@ -21,11 +19,28 @@ export default function Header() {
         </button>
       </div>
     </header>
+  );
+}
+
+export function PageTitle({ title, subtitle }) {
+  return (
+    <div className="page-title">
+      <h1>{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
+    </div>
+  );
+}
+
+/** Ingichka lenta: logo + «Mehr bilan tayyorlangan», to'xtovsiz suzib turadi */
+export function Ribbon() {
+  const { t } = useStore();
+  const items = Array.from({ length: 6 });
+  return (
     <div className="ribbon" aria-label={t('madeWithLove')}>
       <div className="ribbon-track">
         {[0, 1].map((copy) => (
           <div className="ribbon-group" key={copy} aria-hidden={copy ? true : undefined}>
-            {ribbonItems.map((_, i) => (
+            {items.map((_, i) => (
               // eslint-disable-next-line react/no-array-index-key
               <span className="ribbon-item" key={i}>
                 <img src="/logo.png" alt="" />
@@ -35,16 +50,6 @@ export default function Header() {
           </div>
         ))}
       </div>
-    </div>
-    </>
-  );
-}
-
-export function PageTitle({ title, subtitle }) {
-  return (
-    <div className="page-title">
-      <h1>{title}</h1>
-      {subtitle && <p>{subtitle}</p>}
     </div>
   );
 }

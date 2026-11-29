@@ -3,6 +3,7 @@ import PopularCarousel from '../components/PopularCarousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Img from '../components/Img.jsx';
 import { StoriesRow } from '../components/Stories.jsx';
+import { Ribbon } from '../components/Header.jsx';
 import { ReviewItem } from '../components/ProductSheet.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { tgUser } from '../lib/telegram.js';
@@ -34,6 +35,7 @@ export default function Home() {
       </div>
 
       <StoriesRow />
+      <Ribbon />
 
       <section className="hero" onClick={() => openCategory('all')}>
         <div className="hero-ornament" aria-hidden />
