@@ -31,7 +31,7 @@ export default function ProductCard({ product, wide = false }) {
             {discount > 0 && <span className="old-price">{money(product.oldPrice)}</span>}
             <span className="new-price">{money(variantPrice(product, defaultVariant(product)))}</span>
             <span className="price-note">
-              {defaultVariant(product) === 'piece' ? t('v_piece') : t('pcs', { n: product.portionSize })} · {t('perPiece', { price: money(product.newPrice) })}
+              {defaultVariant(product) === 'piece' ? t('v_piece') : `${t('pcs', { n: product.portionSize })} · ${t('perPiece', { price: money(product.newPrice) })}`}
             </span>
           </div>
           <button type="button" className={`add-btn ${added ? 'added' : ''}`} onClick={quickAdd} aria-label="+">
