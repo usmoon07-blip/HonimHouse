@@ -76,7 +76,7 @@ function welcomeText(name) {
   return [
     `<b>Assalomu alaykum, ${n}!</b>`,
     '',
-    `<b>${shop}</b>ga xush kelibsiz! Honim buyurtma qilish uchun quyidagi «Menyu» tugmasini bosing.`,
+    `<b>${shop}</b>ga xush kelibsiz! Honim buyurtma qilish uchun quyidagi «Open» tugmasini bosing.`,
     '',
     `Honimlarimiz buyurtma asosida tayyorlanadi — kamida ${config.leadHours} soat oldin buyurtma bering.`,
     '',
@@ -85,7 +85,7 @@ function welcomeText(name) {
     '',
     `<b>Здравствуйте, ${n}!</b>`,
     '',
-    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать ханум, нажмите кнопку «Меню» ниже.`,
+    `Добро пожаловать в <b>${shop}</b>! Чтобы заказать ханум, нажмите кнопку «Open» ниже.`,
     '',
     `Наши ханумы готовятся под заказ — пожалуйста, заказывайте минимум за ${config.leadHours} часа.`,
     '',
@@ -94,7 +94,7 @@ function welcomeText(name) {
     '',
     `<b>Hello, ${n}!</b>`,
     '',
-    `Welcome to <b>${shop}</b>! To order khanum, tap the «Menu» button below.`,
+    `Welcome to <b>${shop}</b>! To order khanum, tap the «Open» button below.`,
     '',
     `Our khanum is made to order — please order at least ${config.leadHours} hours ahead.`,
     '',
@@ -109,7 +109,7 @@ function welcomeText(name) {
 
 function welcomeKeyboard() {
   const kb = new InlineKeyboard();
-  if (config.webAppIsHttps) kb.webApp('Menyu / Меню / Menu', config.bot.webAppUrl).row();
+  if (config.webAppIsHttps) kb.webApp('Open', config.bot.webAppUrl).row();
   LANG_BUTTONS.forEach(([code, label]) => kb.text(label, `lang:${code}`));
   return kb;
 }

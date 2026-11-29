@@ -24,6 +24,10 @@ export function initTelegram() {
     safe(() => tg.setBackgroundColor(BG));
   }
   if (tg.isVersionAtLeast?.('7.10')) safe(() => tg.setBottomBarColor(BG));
+  // Telefonda butun ekran: ilova soat qatorigacha egallaydi, Telegram faqat «Yopish» va «⋮» tugmalarini ko'rsatadi
+  const mobile = ['android', 'ios'].includes(tg.platform);
+  if (mobile && tg.isVersionAtLeast?.('8.0') && !tg.isFullscreen) safe(() => tg.requestFullscreen());
+  if (tg.isVersionAtLeast?.('8.0')) safe(() => tg.lockOrientation());
   if (tg.isVersionAtLeast?.('7.7')) safe(() => tg.disableVerticalSwipes());
 }
 

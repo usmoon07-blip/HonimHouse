@@ -74,20 +74,20 @@ function getNgrokUrl() {
   });
 }
 
+/** ngrok (tokeni bo'lsa). NGROK_DOMAIN — bepul doimiy domen: manzil har safar bir xil bo'ladi */
 async function startNgrok() {
   const token = readEnvValue('NGROK_AUTHTOKEN');
-  const check = spawnSync(isWin ? 'where' : 'which', ['ngrok'], { shell: isWin });
-  if (check.status !== 0 || !token) return null;
-  let url = await getNgrokUrl();
-  if (url) return url;
-  log('ngrok ishga tushirilmoqda...');
-  const child = spawn('ngrok', ['http', '5173', '--log', 'stdout', '--authtoken', token], { cwd: ROOT, shell: isWin, stdio: 'ignore' });
-  process.on('exit', () => child.kill());
-  for (let i = 0; i < 30 && !url; i += 1) {
-    await new Promise((r) => setTimeout(r, 500));
-    url = await getNgrokUrl();
+  if (!token) return null;
+  const domain = readEnvValue('NGROK_DOMAIN').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  try {
+    log('ngrok tunnel ishga tushirilmoqda...');
+    const ngrok = require('@ngrok/ngrok');
+    const listener = await ngrok.forward({ addr: 5173, authtoken: token, ...(domain ? { domain } : {}) });
+    return listener.url();
+  } catch (err) {
+    console.warn(`\nngrok ishlamadi: ${err.message}`);
+    return null;
   }
-  return url;
 }
 
 /** Cloudflare quick tunnel: ro'yxatdan o'tish va token kerak emas */
@@ -141,7 +141,7 @@ async function main() {
   log('Hammasi ishga tushirilmoqda...');
   console.log('   • Admin Panel:  http://localhost:5174');
   console.log('   • Mini App:     http://localhost:5173');
-  if (url) console.log("   • Telegram: https://t.me/honim_house_bot → /start → «Menyu»");
+  if (url) console.log("   • Telegram: https://t.me/honim_house_bot → /start → «Open»");
   console.log("   To'xtatish uchun: Ctrl + C\n");
 
   const dev = spawn(npm, ['run', 'dev'], { cwd: ROOT, stdio: 'inherit', shell: isWin });

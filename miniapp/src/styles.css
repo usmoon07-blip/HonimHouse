@@ -1,6 +1,8 @@
 /* ============ Honim House palitrasi (logodan olingan) ============ */
 :root {
   --tg-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
+  /* Butun ekran rejimida: soat qatori + Telegram tugmalari balandligi */
+  --tg-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
   /* Honim House — asl zellige naqshidan olingan ranglar */
   --bg: #FFFDF4;          /* naqsh foni (krem) */
   --card: #FFFFFF;
@@ -455,3 +457,14 @@ h1, h2, h3, h4, p { margin: 0; }
 .slot.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .slot-picked { font-size: 14px; color: var(--ink-soft); }
 .slot-picked b { color: var(--primary-dark); }
+
+/* Butun ekran (Telegram fullscreen) uchun yuqori bo'shliq */
+.app-top { padding-top: var(--tg-top); }
+.onboarding { padding-top: var(--tg-top); }
+.onboarding-ornament { height: calc(120px + var(--tg-top)); }
+.splash { padding-top: calc(24px + var(--tg-top)); }
+.splash .pattern-band { top: var(--tg-top); }
+.sheet { max-height: calc(92vh - var(--tg-top)); }
+.story-bars { top: calc(12px + var(--tg-top)); }
+.story-close { top: calc(26px + var(--tg-top)); }
+.toast { top: calc(74px + var(--tg-top)); }
