@@ -19,7 +19,7 @@ const config = {
   bot: {
     token: clean(process.env.BOT_TOKEN),
     /** Bot egasi (Telegram user ID): yangi buyurtmalar, cheklar va savollar shu odamga keladi */
-    ownerId: clean(process.env.OWNER_ID) || '8823567005',
+    ownerId: clean(process.env.OWNER_ID) || '5971266548',
     /** Mini App manzili: WEBAPP_URL yoki serverning o'z manzili (Mini App shu serverda turadi) */
     webAppUrl: (clean(process.env.WEBAPP_URL) || publicUrl).replace(/\/+$/, ''),
   },
