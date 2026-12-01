@@ -51,6 +51,8 @@ const cartController = {
       payment: await Setting.payment(),
       ...(await Setting.shop()),
       leadHours: config.leadHours,
+      // Yandex Geocoder kaliti — brauzer kaliti (domen bilan cheklanadi), sir emas
+      mapsKey: (await Setting.getAll()).mapsKey || '',
       shop: {
         name: config.shop.name,
         phone: config.shop.phone,

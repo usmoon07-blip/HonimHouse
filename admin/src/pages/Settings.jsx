@@ -4,7 +4,7 @@ import Toggle from '../components/Toggle';
 import { api } from '../api';
 
 export default function Settings() {
-  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true', extraEnabled: 'false', extraName: '', extraPrice: '', workStart: '09:00', workEnd: '21:00', cashEnabled: 'true', yandexToken: '', yandexTariff: 'express', kitchenAddress: '', kitchenLat: '', kitchenLng: '', kitchenPhone: '' });
+  const [form, setForm] = useState({ cardNumber: '', cardHolder: '', paymentNote: '', cardEnabled: 'true', extraEnabled: 'false', extraName: '', extraPrice: '', workStart: '09:00', workEnd: '21:00', cashEnabled: 'true', yandexToken: '', yandexTariff: 'express', kitchenAddress: '', kitchenLat: '', kitchenLng: '', kitchenPhone: '', mapsKey: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -12,7 +12,7 @@ export default function Settings() {
 
   useEffect(() => {
     api.settings()
-      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true', extraEnabled: s.extraEnabled || 'false', extraName: s.extraName || '', extraPrice: s.extraPrice || '', workStart: s.workStart || '09:00', workEnd: s.workEnd || '21:00', cashEnabled: s.cashEnabled || 'true', yandexToken: s.yandexToken || '', yandexTariff: s.yandexTariff || 'express', kitchenAddress: s.kitchenAddress || '', kitchenLat: s.kitchenLat || '', kitchenLng: s.kitchenLng || '', kitchenPhone: s.kitchenPhone || '' }))
+      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '', cardEnabled: s.cardEnabled || 'true', extraEnabled: s.extraEnabled || 'false', extraName: s.extraName || '', extraPrice: s.extraPrice || '', workStart: s.workStart || '09:00', workEnd: s.workEnd || '21:00', cashEnabled: s.cashEnabled || 'true', yandexToken: s.yandexToken || '', yandexTariff: s.yandexTariff || 'express', kitchenAddress: s.kitchenAddress || '', kitchenLat: s.kitchenLat || '', kitchenLng: s.kitchenLng || '', kitchenPhone: s.kitchenPhone || '', mapsKey: s.mapsKey || '' }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
@@ -144,6 +144,11 @@ export default function Settings() {
           <div className="form-field">
             <label htmlFor="s-kp">Oshxona telefoni</label>
             <input id="s-kp" value={form.kitchenPhone} onChange={set('kitchenPhone')} placeholder="+998 94 605 44 24" disabled={loading} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="s-mk">Xarita qidiruvi: Yandex Geocoder kaliti (ixtiyoriy)</label>
+            <input id="s-mk" autoComplete="off" value={form.mapsKey} onChange={set('mapsKey')} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" disabled={loading} />
+            <small className="muted">Kalit qo'yilsa, mijoz xaritada manzilni Yandex orqali qidiradi (O'zbekistonda eng ko'p manzil topadi). Bo'sh bo'lsa — bepul OpenStreetMap qidiruvi. <a href="https://developer.tech.yandex.ru/services/" target="_blank" rel="noreferrer">Kalitni olish</a></small>
           </div>
           <button type="submit" className="btn btn-primary" disabled={saving || loading}>
             <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}

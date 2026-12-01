@@ -38,6 +38,7 @@ const schemas = {
     kitchenLat: z.string().trim().regex(/^$|^-?\d{1,2}(\.\d+)?$/, "Kenglik noto'g'ri (masalan 41.311)").optional(),
     kitchenLng: z.string().trim().regex(/^$|^-?\d{1,3}(\.\d+)?$/, "Uzunlik noto'g'ri (masalan 69.279)").optional(),
     kitchenPhone: z.string().trim().max(30).optional(),
+    mapsKey: z.string().trim().max(100).regex(/^[A-Za-z0-9-]*$/, "Kalit noto'g'ri").optional(),
   }),
   product: z.object({
     name: z.string().trim().min(2, 'Taom nomini kiriting').max(80),

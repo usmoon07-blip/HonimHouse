@@ -19,6 +19,7 @@ const DEFAULTS = {
   kitchenLat: () => '',
   kitchenLng: () => '',
   kitchenPhone: () => config.shop.phone || '',
+  mapsKey: () => process.env.YANDEX_MAPS_KEY || '',
 };
 
 const KEYS = Object.keys(DEFAULTS);
