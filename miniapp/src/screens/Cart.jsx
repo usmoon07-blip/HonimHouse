@@ -275,8 +275,9 @@ export default function Cart() {
       <section className="summary">
         <div className="row"><span>{t('items')}</span><b>{money(cartTotal)}</b></div>
         {addExtra && extra && <div className="row"><span>{extra.name}</span><b>{money(extraPrice)}</b></div>}
-        <div className="row"><span>{t('deliveryFee')}</span><b className="green">{t('free')}</b></div>
-        <div className="row total"><span>{t('total')}</span><b>{money(grandTotal)}</b></div>
+        <div className="row"><span>{t('deliveryFee')}</span><b>🚚 {t('deliveryYandex')}</b></div>
+        <div className="row total"><span>{t('totalNoDelivery')}</span><b>{money(grandTotal)}</b></div>
+        <p className="delivery-note">{t('deliveryNote')}</p>
       </section>
 
       {!isTelegram && <p className="warn">{t('openInTg')}</p>}

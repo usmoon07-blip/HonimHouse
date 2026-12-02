@@ -370,6 +370,7 @@ async function notifyOrderCreated(order) {
     itemsText(order.items, lang),
     '',
     `${t(lang, 'total')}: <b>${money(order.total)}</b>`,
+    t(lang, 'deliveryYandex'),
     `${t(lang, 'payment')}: ${t(lang, order.paymentMethod === 'card' ? 'pay_card' : 'pay_cash')}`,
     `${t(lang, 'deliveryAt')}: <b>${formatDelivery(order.deliveryAt, lang)}</b>`,
     `${t(lang, 'address')}: ${locationText(order.location)}`,
